@@ -1,5 +1,70 @@
 # Performance
 
+## Production after the EmDash migration — 27 November 2026
+
+This was the watch-week Lighthouse check. It ran the default six-page corpus against
+**`https://utdred.com`**: Lighthouse 13.6.0, three browser-cold runs per page and
+device, 36 runs in all. Nothing else was building on the machine, and its load
+average was about 2. The production Worker was version `27592aa2`, built from master
+`d861925` (Phase 4 included). Results are in
+`output/performance/2026-11-27-production-astro/` (git-ignored). Its manifest's
+`commit` and `dirty` fields describe the stale local checkout the script ran from,
+not the build that was measured.
+
+These runs went over the internet to Cloudflare, so they are not like-for-like
+with the earlier `127.0.0.1` static-server runs below. Lighthouse's simulated
+throttling keeps LCP and TBT roughly comparable, but not transfer timing.
+
+All 36 runs scored 97–100. Every run had CLS ≤ 0.0003 and zero failed requests.
+Values below are medians of three, with the score range in parentheses.
+
+| Page | Mobile score | Mobile LCP | Mobile TBT | Desktop score | Desktop LCP | Server response |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Homepage (live route) | 99 (99–100) | 1.285 s | 0 ms | 100 (97–100) | 0.339 s | 1,128 / 918 ms |
+| Seasons index | 100 (100–100) | 1.402 s | 9 ms | 100 (100–100) | 0.400 s | 67 / 70 ms |
+| Wayne Rooney | 100 (100–100) | 1.402 s | 6 ms | 100 (100–100) | 0.663 s | 80 / 68 ms |
+| 1999 European final | 100 (100–100) | 1.100 s | 0 ms | 100 (100–100) | 0.336 s | 54 / 51 ms |
+| 1998–99 season | 100 (100–100) | 1.267 s | 0 ms | 100 (100–100) | 0.357 s | 83 / 63 ms |
+| Match browser | 100 (99–100) | 1.114 s | 35 ms | 100 (100–100) | 0.340 s | 57 / 55 ms |
+
+Server response is mobile / desktop. Transfer is the same on both devices:
+
+| Page | Total transfer, KiB | Script transfer, KiB | Requests |
+| --- | ---: | ---: | ---: |
+| Homepage | 345.6 | 124.1 | 59 |
+| Seasons index | 279.8 | 108.1 | 42 |
+| Wayne Rooney | 326.8 | 126.3 | 54 |
+| 1999 European final | 250.7 | 124.1 | 51 |
+| 1998–99 season | 262.0 | 120.7 | 51 |
+| Match browser | 452.6 | 165.7 | 73 |
+
+The 12 median navigations transfer **3.75 MiB** in all. The second Next pass
+measured 4.97 MiB, and the original baseline 10.52 MiB. Script transfer per page
+is 108–166 KiB, against 153–200 KiB on mobile before. That pass raised mobile TBT
+on three pages, to 98–126 ms; they now measure 6–35 ms. Those pages are the seasons
+index, Rooney and the match browser.
+
+**The homepage is the one slow response.** It is a live route: each request renders
+with D1 content, so its server response was 557–2,128 ms across the six runs. The
+prerendered pages answered from the CDN in 51–83 ms. The homepage still scores 99–100,
+because the simulated LCP absorbs the wait. If the homepage's first byte ever
+matters, the place to look is the live render: record replay plus the EmDash read.
+Prerendering is not the problem.
+
+Cloudflare's Worker metrics for 14–27 November:
+- 35.7k Worker invocations.
+- 6 uncaught exceptions, on three earlier versions. Two of them are the #79 and #80
+  cutover deploys. The 7 days of logs still retained show no exceptions, only two
+  client-cancelled requests.
+- No exceeded-CPU or exceeded-memory outcomes.
+- Memory P99 104 MB, against the 128 MB limit.
+- 0 asset 5xx and 16.4k asset 4xx responses. Asset 4xx rose about 56× on the
+  previous period.
+- 15.5k asset requests under a `localhost` hostname.
+
+The 4xx and `localhost` counts are unexplained; neither appears in the Worker's own
+code paths. They are an open question, not a known fault.
+
 ## Astro + EmDash full build — 13 November 2026
 
 The first full-profile hybrid build (`CLOUDFLARE_ENV=production`, branch

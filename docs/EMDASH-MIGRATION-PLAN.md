@@ -1,9 +1,9 @@
 # Astro + EmDash migration plan
 
-Status: **Phases 0–3b done.** Phases 0–2 finished on 2026-11-13 (findings and the
+Status: **Phases 0–4 done.** Phases 0–2 finished on 2026-11-13 (findings and the
 Phase 1 approach in [ADR 0006](adr/0006-move-to-astro-for-emdash.md)). Production cut
-over to the EmDash Worker on 2026-11-14. The watch week was clean on the checks run
-(Cloudflare error rates, Search Console and Lighthouse were not re-checked). Phase 3b removed
+over to the EmDash Worker on 2026-11-14. The watch week was clean, including the
+Cloudflare, Search Console and Lighthouse checks run on 2026-11-27. Phase 3b removed
 Next on 2026-11-27. Phase 4 moved one story (Forgotten Night) to EmDash blocks and
 stopped there, as planned.
 Supersedes the *conclusion* of
@@ -547,8 +547,23 @@ Outcome:
 
 Watch-week result: the nightly publish ran clean every night; both weekly enrich
 releases deployed by themselves; production smoke checks and the four live routes
-passed. Cloudflare error rates, Search Console and the Lighthouse corpus were not
-re-checked by the agent.
+passed. The rest was checked on 2026-11-27:
+
+- **Cloudflare, 14–27 Nov:**
+  - 6 uncaught exceptions in 35.7k invocations, on three earlier versions. Two
+    of them are the cutover deploys.
+  - No CPU or memory limit hits, and 0 asset 5xx.
+  - Asset 4xx rose to 16.4k, and 15.5k asset requests came under a `localhost`
+    hostname. Neither is explained yet; see `PERF.md`.
+- **Search Console against the November baseline:**
+  - Indexed pages fell from 1.97k to 1.27k.
+  - Impressions are dominated by the robots-disallowed
+    `/matches?competition=champions-league` URL.
+  - No site-side fault was found.
+- **Lighthouse on `https://utdred.com`:** all 36 runs scored 97–100, with CLS ≈ 0 and
+  no failed requests. The corpus transfers 3.75 MiB, down from 4.97 MiB. The
+  homepage, a live route, has a 0.6–2.1 s server response; the details are in
+  `PERF.md`.
 
 The plan as written:
 
