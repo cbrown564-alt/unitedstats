@@ -4607,7 +4607,7 @@
       "opponentId": "coventry-city",
       "venue": "H",
       "stadium": "old-trafford",
-      "attendance": null,
+      "attendance": 74111,
       "score": {
         "ft": [
           3,
@@ -4849,6 +4849,250 @@
           "start": false,
           "bench": false,
           "on": 76,
+          "off": null
+        }
+      ]
+    },
+    {
+      "id": "2026-12-13-crystal-palace-a",
+      "date": "2026-12-13",
+      "competition": "premier-league",
+      "round": null,
+      "opponent": "Crystal Palace",
+      "opponentId": "crystal-palace",
+      "venue": "A",
+      "stadium": "selhurst-park",
+      "attendance": null,
+      "score": {
+        "ft": [
+          1,
+          2
+        ],
+        "pens": null
+      },
+      "eventsComplete": true,
+      "events": [
+        {
+          "type": "goal",
+          "player": "bryan-mbeumo",
+          "minute": 81
+        },
+        {
+          "type": "opp-goal",
+          "player": null,
+          "playerName": "Jean-Philippe Mateta",
+          "playerSide": "opponent",
+          "minute": 35,
+          "detail": null,
+          "sourceConfidence": "supporting"
+        },
+        {
+          "type": "opp-goal",
+          "player": null,
+          "playerName": "Jean-Philippe Mateta",
+          "playerSide": "opponent",
+          "minute": 59,
+          "detail": null,
+          "sourceConfidence": "supporting"
+        }
+      ],
+      "sources": [
+        "wikipedia",
+        "mufcinfo-match-lineups",
+        "mufcinfo-match-stadiums",
+        "mufcinfo-goal-minutes"
+      ],
+      "lineup": [
+        {
+          "player": "senne-lammens",
+          "playerName": "Senne Lammens",
+          "playerSide": "united",
+          "providerId": "mufcinfo:lammens_senne",
+          "shirt": 1,
+          "role": null,
+          "start": true,
+          "bench": false,
+          "on": null,
+          "off": null
+        },
+        {
+          "player": "diogo-dalot",
+          "playerName": "Diogo Dalot",
+          "playerSide": "united",
+          "providerId": "mufcinfo:dalot_diogo",
+          "shirt": 2,
+          "role": null,
+          "start": true,
+          "bench": false,
+          "on": null,
+          "off": 87
+        },
+        {
+          "player": "harry-maguire",
+          "playerName": "Harry Maguire",
+          "playerSide": "united",
+          "providerId": "mufcinfo:maguire_harry",
+          "shirt": 5,
+          "role": null,
+          "start": true,
+          "bench": false,
+          "on": null,
+          "off": null
+        },
+        {
+          "player": "ayden-heaven",
+          "playerName": "Ayden Heaven",
+          "playerSide": "united",
+          "providerId": "mufcinfo:heaven_ayden",
+          "shirt": 26,
+          "role": null,
+          "start": true,
+          "bench": false,
+          "on": null,
+          "off": 63
+        },
+        {
+          "player": "luke-shaw",
+          "playerName": "Luke Shaw",
+          "playerSide": "united",
+          "providerId": "mufcinfo:shaw_luke",
+          "shirt": 23,
+          "role": null,
+          "start": true,
+          "bench": false,
+          "on": null,
+          "off": null
+        },
+        {
+          "player": "youri-tielemans",
+          "playerName": "Youri Tielemans",
+          "playerSide": "united",
+          "providerId": "mufcinfo:tielemans_youri",
+          "shirt": 18,
+          "role": null,
+          "start": true,
+          "bench": false,
+          "on": null,
+          "off": 63
+        },
+        {
+          "player": "andrey-santos",
+          "playerName": "Andrey Santos",
+          "playerSide": "united",
+          "providerId": "mufcinfo:santos_andrey",
+          "shirt": 17,
+          "role": null,
+          "start": true,
+          "bench": false,
+          "on": null,
+          "off": 72
+        },
+        {
+          "player": "bryan-mbeumo",
+          "playerName": "Bryan Mbeumo",
+          "playerSide": "united",
+          "providerId": "mufcinfo:mbeumo_bryan",
+          "shirt": 19,
+          "role": null,
+          "start": true,
+          "bench": false,
+          "on": null,
+          "off": null
+        },
+        {
+          "player": "bruno-fernandes",
+          "playerName": "Bruno Fernandes",
+          "playerSide": "united",
+          "providerId": "mufcinfo:fernandes_bruno",
+          "shirt": 8,
+          "role": null,
+          "start": true,
+          "bench": false,
+          "on": null,
+          "off": null
+        },
+        {
+          "player": "mason-mount",
+          "playerName": "Mason Mount",
+          "playerSide": "united",
+          "providerId": "mufcinfo:mount_mason",
+          "shirt": 7,
+          "role": null,
+          "start": true,
+          "bench": false,
+          "on": null,
+          "off": null
+        },
+        {
+          "player": "joshua-zirkzee",
+          "playerName": "Joshua Zirkzee",
+          "playerSide": "united",
+          "providerId": "mufcinfo:zirkzee_joshua",
+          "shirt": 11,
+          "role": null,
+          "start": true,
+          "bench": false,
+          "on": null,
+          "off": 46
+        },
+        {
+          "player": "marcus-rashford",
+          "playerName": "Marcus Rashford",
+          "playerSide": "united",
+          "providerId": "mufcinfo:rashford_marcus",
+          "shirt": 9,
+          "role": null,
+          "start": false,
+          "bench": false,
+          "on": 46,
+          "off": null
+        },
+        {
+          "player": "patrick-dorgu",
+          "playerName": "Patrick Dorgu",
+          "playerSide": "united",
+          "providerId": "mufcinfo:dorgu_patrick",
+          "shirt": 13,
+          "role": null,
+          "start": false,
+          "bench": false,
+          "on": 63,
+          "off": null
+        },
+        {
+          "player": "kobbie-mainoo",
+          "playerName": "Kobbie Mainoo",
+          "playerSide": "united",
+          "providerId": "mufcinfo:mainoo_kobbie",
+          "shirt": 37,
+          "role": null,
+          "start": false,
+          "bench": false,
+          "on": 63,
+          "off": null
+        },
+        {
+          "player": "shea-lacey",
+          "playerName": "Shea Lacey",
+          "playerSide": "united",
+          "providerId": "mufcinfo:lacey_shea",
+          "shirt": 31,
+          "role": null,
+          "start": false,
+          "bench": false,
+          "on": 72,
+          "off": null
+        },
+        {
+          "player": "amad-diallo",
+          "playerName": "Amad Diallo",
+          "playerSide": "united",
+          "providerId": "mufcinfo:diallo_amad",
+          "shirt": 16,
+          "role": null,
+          "start": false,
+          "bench": false,
+          "on": 87,
           "off": null
         }
       ]
