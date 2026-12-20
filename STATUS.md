@@ -1,12 +1,12 @@
 # Status
 
-Living project status for Red Thread (repo: **unitedstats**). Updated 2026-12-09
-against master `a243745`. This document records the state visible in the code,
+Living project status for Red Thread (repo: **unitedstats**). Updated 2026-12-20
+against master `8824b81` (plus `housekeeping/status-refresh`). This document records the state visible in the code,
 data, workflows and production. Product
 principles and surface decisions remain in `PRODUCT.md` and `CONTEXT.md`; small
 defects and polish belong in `BACKLOG.md`.
 
-Figures marked *measured 2026-12-09* were re-run for this update. Anything else
+Figures marked *measured 2026-12-20* were re-run for this update. Anything else
 carries the date it was last checked.
 
 ---
@@ -43,10 +43,10 @@ Representative-fan validation of the night-to-thread loop is still outstanding.
 
 ### Record and data
 
-*Measured 2026-12-09 from a fresh `npm run build:db` and `npm run validate`.*
+*Measured 2026-12-20 from a fresh `npm run build:db` and `npm run validate`.*
 
-- **6,048 matches across 127 seasons** (1886-10-30 to 2026-12-05), with
-  **6,042** carrying a United lineup; six matches have none. 19,794 recorded
+- **6,049 matches across 127 seasons** (1886-10-30 to 2026-12-13), with
+  **6,043** carrying a United lineup; six matches have none. 19,797 recorded
   match events.
 - **984-player career register**, 1,133 entries in `players.json` and
   **1,967 transfers**, plus managers, opponents, league tables, stadiums, media
@@ -107,6 +107,8 @@ Representative-fan validation of the night-to-thread loop is still outstanding.
 | `/analytics` | Elo history, reliability and Monte Carlo season replay |
 | `/transfers` | Season ledger and featured record deals |
 | `/surprise`, `/on-this-day` | Reviewed match-night rediscovery; exact calendar moments with explicitly nearby fallbacks |
+| `/notebook` | Ten reproducible archive questions compiled from SQLite, with a read-only editorial review script (`scripts/notebook-review.ts`) |
+| `/your-united` | Supporter-selected season portraits, shared URL-fragment comparisons, calendar discovery, and opt-in local-storage preference |
 | `/stories` | Editorial thread (live route) leading to five standalone, chrome-off, `noindex` chapters |
 | `/_emdash/admin` | CMS admin: one editor, passkey sign-in, disallowed in robots |
 
@@ -166,13 +168,14 @@ media reconcile and check, the record index, unit tests, the copy catalogue
 extract and lint, the production Astro build, the Worker config check, a
 `wrangler deploy --dry-run`, and the static-render disposition check.
 
-*Measured 2026-12-09 on a clean checkout of master:*
+*Measured 2026-12-20 on merged `master` (`8824b81` + `housekeeping/status-refresh`):*
 
 | Check | Result |
 |---|---|
-| `npm test` | 327 pass, 0 fail |
+| `npm test` | 339 pass, 0 fail |
 | `npm run validate` | 0 errors, 40 coverage warnings |
 | `npm run lint` | 0 errors, 49 warnings |
+| `npm run copy:lint` | 0 hits (0 new Tier A, 0 baselined) |
 | `npm run check:media` | passed: 465 records, 324 cached, 141 fallback-only |
 | `npm run check:overdue` | no overdue fixtures |
 
@@ -217,6 +220,7 @@ The 27 November rows are written up in `docs/PERF.md` and the migration plan
 | 2026-11-10 | Every player, opponent and season prerendered as an indexable page (#78); sitemap resubmitted |
 | 2026-11-13–14 | Astro + EmDash port merged and production cut over (#79–#81); admin and publish loop proven |
 | 2026-11-27 | Next.js removed (#82); *A thread of nights* reads EmDash night blocks (#83, #84); watch week closed (written up in #85) |
+| 2026-12-20 | Search record answers, front-door simplification, match-thread links & Fortress evidence, United Notebook (`/notebook`), and Your United (`/your-united`) landed on `master` |
 
 ---
 
@@ -255,9 +259,9 @@ In the order the evidence suggests.
 5. **Decide whether the live-route response time matters.** The homepage takes
    about a second to respond where prerendered pages take under 100 ms.
 6. **Retry and review player-media caching**, as above.
-7. **Reconcile `BACKLOG.md` with the media model.** Its “~17 missing” and
-   “~850 outside media cohort” language predates the `records` + `missing`
-   ledger.
+7. ~~**Reconcile `BACKLOG.md` with the media model.**~~ Done 2026-12-20:
+   `BACKLOG.md` now matches the `records[]` (359 resolved, 141 fallback-only) +
+   `missing[]` (797 entries) ledger.
 8. **Decide on the OG lab and on film derivatives.** Both are unchanged since
    July and neither has a target.
 9. **Prune stale pull requests and branches.** Five Cursor PRs from June and
