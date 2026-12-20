@@ -1,192 +1,40 @@
-# UnitedStats Design Context
+# Red Thread design
 
-## September 2026 experience rules
+## Sunday Paper
 
-- Put archive search and filters before results; keep summaries and charts expandable.
-- On record pages, put identity, result and useful context before secondary metadata. Link named United players, provide sharing and show a relevant continuation.
-- Keep a visible exit in immersive stories. Discover is the shared entry for stories, questions and comparisons; avoid duplicate carousel and grid listings.
-- Secondary text uses `#aa9f97`; essential reading and controls should use at least the small body size. Goal timelines also provide a readable chronological list.
-- Compare individual measures. Do not add correlated metrics into an overall win score.
-- Film playback is optional and controlled. The static invitation must work on phones and with reduced motion.
+An independent football paper for readers who enjoy finding their way through United’s record. Give the lead photograph and headline room on the front page. As readers move into a report or a register, spend that space on scores, names and dates. A reader looking for a particular fixture should be able to start in the archive.
 
+## Type and colour
 
-## Design Thesis
+Use warm paper (#f9f6ed), ink (#201e19), thin rules (#c9c2b6) and red (#aa2419) for emphasis. The masthead and headlines use Georgia with a serif fallback. Use Archivo for controls and short labels, Plex Mono for dates and tabular figures. Keep body copy in sentence case. Use single rules between related items and heavier rules at section changes. Avoid decorative washes and floating controls.
 
-UnitedStats should feel like a floodlit match-night ledger: dark, precise, atmospheric, and built for exploration.
+Use ink black (#201e19) for wins, grey (#666666) for draws and red (#a42117) for losses across the archive, charts and shared previews. Pair colour with letters, labels or position. Reserve gold for honours in result graphics. Preserve readable contrast when graphics appear over photographs. Caption historical images with attribution and date when known. Distinguish a later portrait from a photograph of the featured event.
 
-The interface should carry subtle Manchester United identity through red accents, pitch-dark surfaces, football vocabulary, and historical tension. It should not imitate official club media. It should not become a generic sports dashboard. Most importantly, it should not become a dry database table site.
+## Navigation and layout
 
-The design goal is balanced tension: the product should feel distinctive, but data readability always wins at the point of reading.
+Use a masthead, visible search, a horizontal section list and a footer directory. On phones the masthead returns to the front page. Keep the other four sections visible. Place controls in the reading order. Preserve keyboard focus, the slash shortcut, Escape to close search, and a link to the full search page.
 
-## Scene
+The front page uses a lead, photograph and archive column. Connect the lead to the fixtures behind it, each with a match link and the whole run available in playing order in The Form Book. Collapse to a single reading order on a phone. A report leads with the home side first, the result, match context and recorded scorers. Give player and season records a direct route to the relevant fixtures. The Stories index groups authored features, questions and comparisons. Individual features may use the full width for their figures.
 
-A stats-heavy United fan is on a laptop or tablet in the evening, half-watching football discourse unfold, chasing a question from memory: "Were late goals actually more common under Ferguson?" The room is dim, the task is exploratory, and the user is willing to follow a trail if the interface keeps the numbers legible and trustworthy.
+## Archive indexes
 
-This scene supports a dark interface, but only if contrast, tables, charts, forms, and focus states remain clear.
+Open the player, season and manager registers with a credited portrait and a short passage linking the people, seasons and matches in the story. Keep the search or period links directly above the records. Give names and dates priority over charts. Use aligned columns for figures and move the supporting detail below the name on phones. Season totals cover all competitions, with the league finish identified separately. Group managers by first match and flag separate spells.
 
-## Visual Register
+## Archive detail pages
 
-Product UI with atmosphere.
+Let the record determine the number of columns. Use a credited local portrait when available. Give the space back to the name, career or season review when there is no photograph. Separate career totals from appearances in recorded line-ups. Label the earliest and latest recorded matches accordingly, and list a match only once when several milestones coincide.
 
-The UI should feel like a serious tool that happens to have a strong sense of place. It should retain familiar web-app affordances: clear navigation, predictable filters, readable tables, standard form controls, visible focus states, and compact link paths.
+Pair the season review with the competition totals and a linked run of results. Include the league table only when standings exist. Both featured reports and fixtures opened from the Form Book use the same score, dateline and team sheet. Keep known goal times visible when others are missing. Offer the replay only when the timed goals account for the score. Keep charts and formation diagrams available below the written record.
 
-## Color Strategy
+List each spell in charge separately and link major honours to the season or deciding match. Pair the head-to-head introduction with the ground record. Show every meeting for up to twenty fixtures. For longer rivalries, start with the latest eight and keep the full list in Matches. Link each score and season separately so readers can follow either story.
 
-Restrained identity palette.
+## The Form Book
 
-Use warm charcoal surfaces — dusk under the floodlights, not midnight — with United red as the primary accent. The page canvas is never near-black: feedback (November 2026) was that the original `#0c0b0a` base read as one heavy black mass, so the base was lifted and the steps between surfaces widened. The sidebar and mobile pill sit a step *darker* than the canvas, so chrome recedes and content is the lit surface. True black is reserved for film frames and vignette shadows. Gold is a secondary historical or attention color, used sparingly. Result colors are semantic and must never be the only way to understand a result.
+The match archive is a results supplement. In lists, United’s score comes first, with home, away or neutral marked separately. Preserve extra time and shoot-out notes. Keep date, opponent, venue, score and result visible at phone widths. Keep search and sorting visible. Link season headings to the season review when results are in date order. The form strip follows the visible fixture order, while the history chart stays chronological. Ground records and leading recorded scorers cover the whole selection, including other pages. Exclude own goals from the scorer list. Keep filters and sorting in the URL. Offer a clear way to reset empty results or retry a failed load.
 
-> **Result palette: win = United yellow, loss = United red.** This is the current
-> encoding. It replaced the earlier red-win / slate-loss pairing (git `fecc1c7`)
-> in response to feedback that an all-red record "looks like terrible form": the
-> fix spends United's *two* identity colours on the result poles and re-uses
-> gold/yellow for success as the app already does for trophies. The change to the
-> opposite, slate-blue loss is recorded below for the rationale it carried.
+## Motion
 
-United's two identity colours carry the two result poles, separated from their
-neighbours by **lightness** (the channel that survives greyscale and every
-colourblindness type): wins are **yellow**, losses are **red**, draws a neutral
-grey. The two unavoidable tensions this creates — and how each is compensated:
-
-- **Win-yellow vs honours-gold.** Gold already means trophy / champion / "the
-  peak", and that accent constantly shares a surface with win bars. So win is a
-  *brighter, lighter* yellow than the deeper honours gold: a win reads yellow,
-  silverware the richer gold — a **win → trophy hierarchy**, not a collision.
-- **Loss-red vs identity-red.** Red is United's pervasive brand accent (links,
-  eyebrows, buttons, selection) and also encodes goals-for in some charts. So
-  loss is a *deeper, heavier* red than the hot identity `devil-bright`: bright
-  red stays "United / positive / goals / identity", the heavy red reads
-  "defeat". Loss must therefore always appear as a bar, badge or shape paired
-  with an "L"/label — never as bare red text that could be mistaken for a link.
-
-The interim slate-loss palette retired the older win-green / loss-red pairing
-because green/red is the canonical colourblindness failure and red was
-overloaded; this palette keeps that colourblindness-safe lightness separation
-while accepting red's overload as a deliberate, compensated trade for the
-two-colour identity story.
-
-Current implementation palette:
-
-```css
---color-pitch: #1e1a18;
---color-panel: #282320;
---color-panel-2: #322c28;
---color-line: #443b36;
---color-ink: #f3ede8;
---color-ink-dim: #a89c94;
---color-ink-faint: #91857d; /* 4.8:1 or better on pitch, panel, and panel-2 */
---color-devil: #d8210d;
---color-devil-bright: #ff3b1f;
---color-gold: #f5c518;
---color-win: #ffd94a;   /* United yellow: wins (lighter than honours gold, so the two don't merge) */
---color-draw: #9a8d83;  /* neutral mid-grey */
---color-loss: #b7281c;  /* deep brick red: losses (darker than identity devil-bright, greyscale-separable) */
-```
-
-Future palette work should translate these into OKLCH tokens, keeping the same relationships:
-
-- Pitch: warm charcoal, clearly lighter than black (around L* 10); never drift back toward near-black.
-- Panel: one step above pitch.
-- Panel 2: active or nested surface, used with restraint.
-- Line: visible enough for dense tables on dark surfaces.
-- Ink: warm off-white, never pure white.
-- Red: primary action, current selection, important link, United identity.
-- Gold: rare highlight for attendance, historic note, selected secondary chart, and the trophy/champion accent — kept *deeper* than win-yellow so honours never read as a mere win.
-- Win/draw/loss: semantic state, always paired with text, position, or shape. Win is the bright United yellow; loss is the deep United red; draw is neutral grey. Separated from their identity neighbours (honours-gold, identity-red) by *lightness* so the encoding survives colourblindness and greyscale. Loss in particular must stay a bar/badge/shape with an "L"/label, never bare red text.
-- A two-series chart must not borrow the win token for mere series-distinction. Reach for gold/silver/europe-blue instead (see `ReliabilityCurve`, where win-rate is gold against the devil-red points-share).
-
-## Identity Rules
-
-Subtle identity, not club mimicry.
-
-Use:
-
-- United red as an accent.
-- Match-night darkness.
-- Pitch-line or ledger-like textures where quiet.
-- Historical labels such as Newton Heath, eras, grounds, competitions.
-- Football shorthand when it improves scan speed: W-D-L, H/A/N, FT, HT, AET.
-
-Avoid:
-
-- Official crests or marks.
-- Red-and-gold saturation across whole surfaces.
-- Chants, memorabilia textures, or heritage props as decoration.
-- Betting-app neon, glossy live-score styling, or sports-broadcast spectacle.
-
-## Typography
-
-Current typography uses Archivo for UI and display, plus IBM Plex Mono for tabular numbers. This is a good base.
-
-Rules:
-
-- Keep one main sans family for interface consistency.
-- Use the display treatment for page titles, key section headers, and brand text only.
-- Do not let uppercase headings dominate dense reading surfaces.
-- Use mono numerals for scores, counts, records, dates, percentages, Elo, and pagination.
-- Avoid fluid type scales in product surfaces.
-- Body and explanatory copy should stay comfortable, roughly 65-75 characters when prose-like.
-
-Prose measure (one convention, two tiers):
-
-- **Lead prose** — hero subtitles, `PageHeader` subtitles, page/section intros, body explanation, match notes — wraps at `max-w-2xl`.
-- **Fine print** — slice/coverage notes (`CoverageNote`), footnotes, the site footer — wraps at `max-w-xl`.
-- These are the only two measures for running prose. Do not introduce `max-w-xl`/`max-w-3xl`/full-width one-offs for a paragraph; reach for the matching tier. Page *titles* (`h1`/`.display`) keep their own `max-w-3xl` and are not prose. `max-w-2xl`/`max-w-3xl` on grids and cards are layout, not prose, and are unaffected.
-
-Current caution:
-
-The `.display` class uses negative letter spacing and all-caps. It creates character, but can become noisy in dense panels. Future work should consider a less compressed variant for secondary headings and table-adjacent labels.
-
-## Density
-
-Adaptive medium density.
-
-Use compact layouts where users scan records:
-
-- Match lists.
-- Player tables.
-- Opponent and manager indexes.
-- Filter rows.
-- W-D-L summaries.
-
-Use more breathing room where users interpret patterns:
-
-- Myth-testing modules.
-- Analytics explanations.
-- Chart panels.
-- Data coverage notes.
-- First screen exploration prompts.
-
-Do not make the whole product spacious. The audience likes density. Do not make the whole product compact either. Pattern discovery needs enough room to breathe.
-
-## Layout Principles
-
-The fixture record is the spine, so layouts should make evidence trails obvious.
-
-Patterns:
-
-- Page header: identity, scope, key summary, then routes into evidence.
-- Detail page: lead with the computed answer as an object, then context, then the auditable record as appendix.
-- Analytics page: one question per module, with chart, interpretation, coverage, and link to underlying matches where possible.
-- Index pages: an authored hero that depicts the whole subject, over a compact list or table with enough metadata to choose the next drill-down.
-
-Front-door surfaces want an authored hero. The home page, the section indexes (players,
-managers, opponents, seasons), and the analytics and data landings each lead with a single
-bold, bespoke object that depicts the whole of their subject at once — the entire match
-history as a breathing wall (`HistorySkyline`), 135 years of league finishes
-(`FinishTimeline`), the succession as one match-proportional bar (`ManagerTimeline`),
-coverage as a facet × decade heatmap (`CoverageMatrix`). The body below then *quotes* the
-existing answer-object vocabulary; the hero is the part you author. This is the one place a
-generic metric grid is most tempting and most wrong — a front door is the surface that most
-needs an object no quoted component can provide. The older "index pages are compact lists"
-guidance still holds for the list, now demoted to the supporting detail beneath the hero.
-
-Cards:
-
-- Use cards for repeated items, chart panels, and framed tools.
-- Avoid nested cards.
-- Do not put every section into a card by default.
-- Prefer table/list rhythm for records, not identical decorative card grids.
+Keep a readable record at rest. Let readers choose film playback and match replays. Honour reduced motion in animated stories and charts.
 
 ## Composition Principles
 
@@ -214,7 +62,9 @@ because opposite sides can never collide.
 **Events live on the object they belong to.** Put a fact where the reader would look for
 it. Goals, assists, and bookings render onto the player shirts on the teamsheet pitch (a
 football for a scorer, a boot for an assister, a card marker for a booking) rather than in
-stacked boxes below. The bench sits beside the pitch, unused subs drained of shirt colour.
+stacked boxes below. Print outfield shirts in red, the goalkeeper in black and unused substitutes in outline. Leave unrecorded numbers blank.
+
+Use recorded roles first. Label the diagram as estimated whenever it relies on historical shirt conventions, career positions, other starts or a sourced player profile. Leave players without evidence outside the diagram and omit the formation count for an incomplete XI.
 
 **Share one content column.** Sibling sections should align to the same width. The venue
 strip, Elo bar, and timeline span the content column together rather than floating at mixed
@@ -308,22 +158,6 @@ default for any new labelled chart, not a per-surface trick.
 
 Research rationale: NN/g recommends length and 2D position for quick quantitative interpretation, and treats color as a supporting cue rather than a primary magnitude encoding: https://www.nngroup.com/articles/dashboards-preattentive/
 
-## Components
-
-Core components should feel consistent across pages:
-
-- Match list rows: compact, linked, score-forward, with opponent, date, competition, and result.
-- Result badge: small, stable, text-backed state.
-- W-D-L bar: compact distribution cue, never the only record.
-- Stat panel: used for primary summary only, not as decoration.
-- Filter controls: standard inputs and selects, clear focus, compact spacing.
-- Tables: dense, sortable when needed, numeric columns right-aligned.
-- Coverage note: short, low-noise, placed at interpretation points.
-- Pattern prompt: a linked question or trail, not a marketing tile.
-- Floodlit plate: the shared hero atmosphere — the `hero-grid` pitch-line texture, a single red floodlight wash, deep shadow — worn by the `IdentityPlate` family and every front-door hero (`HistorySkyline`, `EloHero`, the index heroes, `CoverageMatrix`). A reusable motif, defined in `app/globals.css`, not a one-off.
-
-Every interactive control should have visible hover and focus states. Links should remain visibly links through color, underline on hover, or placement conventions.
-
 ## Guided Prompt Design
 
 Guided prompts should feel like curious trails.
@@ -362,57 +196,6 @@ Show trust context when a user is about to interpret:
 - Records: competition scope, official vs unofficial, date range if relevant.
 
 Keep notes short in the main flow. Deeper methodology belongs on supporting pages or expandable details.
-
-## Homepage Direction
-
-The homepage should start exploration immediately.
-
-Priority order:
-
-- Curiosity prompts and hybrid search.
-- Latest or recently changed evidence.
-- A few high-signal summaries that explain the archive's scope.
-- Routes into matches, seasons, players, managers, opponents, analytics.
-
-Avoid leading with a generic hero-metric block (Matches / Wins / Goals tiles). A scope statement is useful, but the first interaction should be a trail — and the hero itself should be an authored, bespoke object that depicts the whole archive (see Layout Principles, front-door surfaces), not a metric grid. The `HistorySkyline` plate is the canonical example: it carries the atmosphere a search box alone could not, and the body below quotes the answer-objects.
-
-## Navigation
-
-The always-visible product hierarchy is fixed to five destinations:
-
-1. Stories
-2. Discover
-3. Matches
-4. Seasons
-5. Players
-
-Managers, Analytics, Transfers, and Data remain one disclosure away under
-**More**. Search stays persistent. Data and downloads, API, corrections, and
-feedback remain footer utilities as well as direct routes. A detail page maps
-back to the section that owns it, including Discover for Questions and saved
-comparison receipts.
-
-Do not hide canonical sections behind novelty navigation or add a new landing
-route just to group them. Exploration depends on users trusting where they are.
-
-## Motion
-
-Motion should be quiet and state-based.
-
-Use:
-
-- 150-250 ms transitions.
-- Color, opacity, and transform transitions for hover/reveal.
-- Chart highlight or row focus when a user interacts.
-- Thread motion from [`docs/GLYPHS.md`](docs/GLYPHS.md): a glyph's thread may sew
-  in over ~400 ms on hover, because the control is usable before it finishes.
-  It never runs on load and stops under reduced motion.
-
-Avoid:
-
-- Decorative page-load choreography.
-- Bounce or elastic easing.
-- Motion that delays reading.
 
 ## Copy Voice
 
@@ -492,7 +275,7 @@ Data readability wins.
 
 Rules:
 
-- Maintain strong text contrast on dark surfaces.
+- Maintain strong contrast on paper and photographs.
 - Do not use color alone for W/D/L or chart categories.
 - Keep focus states visible against pitch and panel surfaces.
 - Preserve numeric alignment for tables.
@@ -503,8 +286,8 @@ Rules:
 
 Current code already establishes useful conventions:
 
-- `app/globals.css` defines the dark match-night palette and typography.
-- `components/MatchList.tsx` provides the canonical compact match row.
+- `app/globals.css` defines the palette and typography. `app/paper.css` owns the newspaper layouts.
+- `components/FixtureLedger.tsx` shares results between the front page and the archive.
 - `components/WdlBar.tsx` and `components/ResultBadge.tsx` provide reusable record/state vocabulary.
 - `components/charts.tsx` contains the existing server-rendered SVG charts and should evolve into shared chart types plus static fallbacks.
 - `/analytics` includes a data-depth ledger, which should become a core trust pattern.

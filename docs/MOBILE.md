@@ -1,6 +1,14 @@
 # Mobile Experience — Wishlist & Roadmap
 
-## Current archive and homepage behavior — 29 September 2026
+## Sunday Paper
+
+The masthead links home. Search opens the same dialog as on desktop. Four other sections stay in view below the masthead. The Form Book puts search and filters above the list and moves the form strip above the results. Keep every fixture reachable with a touch or a keyboard. See [DESIGN.md](../DESIGN.md) for the shared presentation.
+
+## Historical notes
+
+Earlier layouts and proposals below are retained for context. The Sunday Paper direction supersedes conflicting guidance.
+
+## Previous archive and homepage behavior — 29 September 2026
 
 Search is visible directly in the homepage and Matches page at phone widths. The floating controls remain shortcuts. Archive summaries default closed so controls and fixtures appear earlier. Shared records collapse secondary match details, link players and show onward stories. Stories have a persistent exit. Reduced motion never requires video playback.
 

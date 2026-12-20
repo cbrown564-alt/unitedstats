@@ -19,8 +19,7 @@ historical archive built from open and curated data — free, open, and honest.
 
 ## Register
 
-Product with atmosphere. Design serves the spark first, then the deepening lens,
-then reading and verification — emotion and trust ahead of machinery.
+Red Thread reads like an independent Sunday football paper. A photograph, a line about a match or a familiar name can start a visit. The record should be immediately accessible from each of them.
 
 ## Primary Audience
 
@@ -170,7 +169,7 @@ Avoid framing like:
 
 ## Homepage Role
 
-Show a readable invitation, a working search and a real match-night immediately on desktop and mobile. Let the reader choose an era or request another curated night. The optional film follows the night and has playback controls and a direct link to its story. It must not autoplay or delay lookup.
+Lead with one match, a short account of what happened, a credited photograph and direct links to the report and a player. Keep search and the main sections visible. Alongside the lead, offer other nights from the archive. Follow with recent results and players. Stories carries the optional film with playback controls and a direct link to the feature.
 
 The archive, players and shared records are also front doors. They need identity, context, useful links, honest coverage and a relevant next step. A record page should feel like the same product regardless of its URL or hosting strategy.
 
@@ -268,8 +267,7 @@ Craft's Baseball Reference redesign case study identifies discoverability, custo
   record beneath.
 - **Analytics** — `/analytics`: Elo/strength timeline, trends, records,
   attendance, goal timing, data-depth ledger.
-- **The front door** — a silent 20-second cross-era thread followed immediately by a
-  served match-night spark; `/explore`
+- **The front page** — a featured match, a player, archive selections and recent results. Further reading includes /stories, `/explore`
   (a doorway across authored questions and comparisons), `/questions`, `/compare`,
   `/surprise`, `/on-this-day`. (`/history-changed` and the group-by-anything `/cut`
   builder have been removed — the freshness loop and the loom are out of scope.)
@@ -280,8 +278,4 @@ Craft's Baseball Reference redesign case study identifies discoverability, custo
 
 ## Current direction
 
-The opening thread, served-night engine, rediscovery rails, Stories collection,
-and live-route copy pass are complete. The active post-launch pass now connects
-those pieces into a clearer night-to-thread journey, removes remaining open-ended
-creation UI, and strengthens honest fallbacks. `STATUS.md` owns current state;
-`docs/POST-LAUNCH-IMPLEMENTATION-PLAN.md` owns the sequence and exit criteria.
+The Sunday Paper redesign connects the front page to a match report, a player, a season and The Form Book. A direct arrival at any of these pages should work equally well. Keep the cited record, existing shared links, corrections and downloads available. The five sections are Front page, Match archive, Seasons, Players and Stories. Managers, transfers, analytics and data remain available through search and the footer.

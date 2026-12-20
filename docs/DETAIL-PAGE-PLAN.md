@@ -1,6 +1,14 @@
 # Detail page restraint plan
 
-## Current shared-record requirement — 29 September 2026
+## Sunday Paper
+
+Link the report to recorded scorers and the season, the player to the relevant season and the season to its full fixture selection. Keep sources, corrections and known coverage limits near the record. Timelines and career charts are optional reading. See [DESIGN.md](../DESIGN.md) for the shared presentation.
+
+## Historical notes
+
+Earlier layouts and proposals below are retained for context. The Sunday Paper direction supersedes conflicting guidance.
+
+## Previous shared-record requirement — 29 September 2026
 
 The `/record?kind=…&id=…` renderer must preserve product identity despite the export footprint reduction: clear title and navigation, match context, linked players, portrait and career identity, record links, share controls, source coverage and an authored continuation. Client navigation must refresh the selected record, including browser back/forward. A failed request offers retry. Data provenance is described as support, not an automatic verification claim based on a source-row count.
 

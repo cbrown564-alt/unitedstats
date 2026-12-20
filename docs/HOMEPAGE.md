@@ -1,6 +1,14 @@
 # HOMEPAGE — the front door
 
-## Current experience — 29 September 2026
+## Sunday Paper
+
+The front page leads with the 1968 European Cup final and a credited portrait of George Best. Preserve both paths into the record. The archive column draws from the date-based selection and curated nights, excluding the lead. Recent results and a short player list follow. The optional film lives in Stories. See [DESIGN.md](../DESIGN.md) for the shared presentation.
+
+## Historical notes
+
+Earlier layouts and proposals below are retained for context. The Sunday Paper direction supersedes conflicting guidance.
+
+## Previous experience — 29 September 2026
 
 The first screen offers a readable invitation and search, followed immediately by a real match-night. Readers may choose an era or request another curated night. This supersedes the earlier film-first, autoplay opening and the rule that lookup must wait until after the emotional introduction.
 
