@@ -1,5 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignore": [".claude/**", "design-mocks/**"],
   "entry": [
     "scripts/**/*.{ts,mts,mjs}",
     "pipeline/**/*.ts",

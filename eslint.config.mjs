@@ -39,5 +39,5 @@ export default defineConfig([
   // As in eslint-config-next, these apply to every file, not only TypeScript.
   ...tseslint.configs.recommended,
   { rules: { "@typescript-eslint/no-unused-vars": "warn", "@typescript-eslint/no-unused-expressions": "warn" } },
-  globalIgnores(["out/**", "build/**", "dist/**", ".astro/**", ".cloudflare/**", ".wrangler/**"]),
+  globalIgnores([".claude/**", "design-mocks/**", "out/**", "build/**", "dist/**", ".astro/**", ".cloudflare/**", ".wrangler/**"]),
 ]);

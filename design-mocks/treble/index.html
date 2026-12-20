@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en-GB">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Red Thread · Three ways into May 1999</title>
+  <link rel="stylesheet" href="styles.css" />
+  <body>
+    <header>
+      <span class="tag">Independent Manchester United history</span>
+      <strong>Red Thread</strong>
+      <button data-search>
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <circle cx="10" cy="10" r="7" />
+          <path d="m15 15 7 7" />
+        </svg>
+        Find a match
+      </button>
+    </header>
+    <main></main>
+    <dialog aria-labelledby="heading">
+      <button
+        class="close"
+        aria-label="Close"
+        onclick="this.closest('dialog').close()"
+      >
+        ×
+      </button>
+      <div id="panel"></div>
+    </dialog>
+    <nav aria-label="Compare prototypes">
+      <span>Prototype</span>
+      <a href="#paper">Sunday paper</a>
+      <a href="#covers">Programmes</a>
+      <a href="#replay">Replay</a>
+    </nav>
+    <script src="preview.js"></script>
+  </body>
+</html>

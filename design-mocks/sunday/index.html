@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Red Thread · Sunday Paper</title>
+    <link rel="stylesheet" href="paper.css" />
+    <link rel="stylesheet" href="results.css" />
+    <script defer src="snapshot.js"></script>
+    <script defer src="results.js"></script>
+    <script defer src="paper.js"></script>
+  </head>
+  <body id="top">
+    <header>
+      <div class="mast">
+        <span class="label">Independent<br />Manchester United history</span
+        ><a href="#/" class="brand">Red Thread</a
+        ><button id="search">
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="10" cy="10" r="7" />
+            <path d="m15 15 7 7" /></svg
+          >Search
+        </button>
+      </div>
+      <nav aria-label="Sections">
+        <a href="#/">Front page</a><a href="#/matches">Match archive</a
+        ><a href="#/players">Players</a><span class="label" id="range"></span>
+      </nav>
+    </header>
+    <main tabindex="-1">
+      To load the preview, run <code>node scripts/sunday-preview.mjs</code> from
+      the repository root, then refresh.
+    </main>
+    <footer>
+      <a href="#/">Red Thread</a
+      ><span>Sunday Paper preview · Local archive snapshot</span
+      ><button id="up">Back to top ↑</button>
+    </footer>
+    <dialog aria-labelledby="searchHeading">
+      <button class="close" aria-label="Close search">×</button>
+      <h2 id="searchHeading">Search the archive</h2>
+      <input
+        type="search"
+        aria-label="Player, opponent, competition or date"
+        placeholder="Try Best, Benfica or 1968"
+      />
+      <div id="hits"></div>
+    </dialog>
+  </body>
+</html>
