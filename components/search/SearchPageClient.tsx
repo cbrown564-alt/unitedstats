@@ -105,7 +105,7 @@ export function SearchPageClient() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/data/search-index.json")
+    fetch("/data/search-index.v2.json", { cache: "no-cache" })
       .then((res) => {
         if (!res.ok) throw new Error(`search index ${res.status}`);
         return res.json() as Promise<SearchIndex>;

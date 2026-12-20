@@ -20,7 +20,7 @@ import { greatNights, homepageNightCatalog } from "@/lib/greatNights";
 // hydration so the spark stays current without ISR.
 
 const HOME_DESCRIPTION =
-  "Evidence-backed Manchester United history: every match, every competition, every goal — from Newton Heath to today.";
+  "Evidence-backed Manchester United history: competitive results, lineups and recorded goals — from Newton Heath to today.";
 
 export const metadata: Metadata = {
   title: { absolute: "Red Thread — every Manchester United match since 1886" },
@@ -66,20 +66,16 @@ export default function Home() {
 
   return (
     <div className="space-y-10 sm:space-y-14 lg:space-y-16">
-      {/* The front door, fused into one piece (CONTEXT.md §§2,6): the film, the spark,
-          and the foundation they belong to. The film runs straight into the served
-          match-night; the record plate pulls up over the thread's foot. */}
       <div>
-        <header className="mb-6 space-y-4 sm:mb-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-devil-bright">Every United match since 1886</p>
-          <h1 className="display max-w-3xl text-3xl sm:text-5xl">Remember the night.<br />Find the story behind it.</h1>
-          <p className="max-w-xl text-ink-dim">Revisit a match below, or find a player, opponent or season in the record.</p>
-          <SearchCommand fullWidth autoFocusKey={false} />
-          <Link href="/explore" className="inline-flex min-h-11 items-center text-sm text-devil-bright">Browse stories and questions →</Link>
+        <header className="relative z-30 mb-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <h1 className="text-sm font-semibold uppercase tracking-[0.12em] text-ink">
+            Manchester United <span className="text-gold">since {firstYear}</span>
+          </h1>
+          <div className="min-w-0 grow basis-72">
+            <SearchCommand fullWidth autoFocusKey={false} />
+          </div>
         </header>
 
-        {/* 2. THE SPARK — a single served match-night, chosen for you, the Red Thread
-            its spine. */}
         <section id="the-spark" aria-label="Tonight's match">
           <TonightHero
             nights={nights}
@@ -89,12 +85,20 @@ export default function Home() {
           />
         </section>
 
-        {/* 2. THE FOUNDATION (CONTEXT.md §2) — the whole record the night belongs to:
-            every season as a breathing skyline, the scope, the search. Pulled up so
-            the thread runs into it and disappears behind its top edge — the spark and
-            the record read as one continuous piece. The negative margin is the knob
-            for how far the thread sinks behind the plate. */}
-        <section id="the-record" className="relative z-10 -mt-10 scroll-mt-24 overflow-hidden rounded-xl border border-line bg-panel shadow-[0_22px_44px_rgb(0_0_0_/0.22)] sm:-mt-12">
+        <nav aria-label="Explore United history" className="my-5 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
+          {[
+            ["/matches", "Find a match"],
+            ["/stories", "Read a story"],
+            ["/explore#questions", "Test a claim"],
+            ["/compare", "Compare careers"],
+          ].map(([href, label]) => (
+            <Link key={href} href={href} className="focus-ring flex min-h-12 items-center justify-between gap-2 rounded-lg border border-line px-3 py-2 text-ink hover:bg-panel">
+              {label}<span aria-hidden className="text-devil-bright">→</span>
+            </Link>
+          ))}
+        </nav>
+
+        <section id="the-record" className="relative z-10 scroll-mt-24 overflow-hidden rounded-xl border border-line bg-panel shadow-[0_22px_44px_rgb(0_0_0_/0.22)]">
           <div className="hero-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden />
           <div
             className="pointer-events-none absolute -right-24 -top-28 h-72 w-2/3 rounded-full opacity-[0.12] blur-3xl"
@@ -179,7 +183,7 @@ export default function Home() {
           <p className="text-xs text-ink-faint">
             The win, draw, and loss share of official matches; the underline scales with volume,
             so the League matches are in proportion. Through{" "}
-            <span className="stat-num">{lastDate}</span>, updated after every match — each
+            <span className="stat-num">{lastDate}</span>, checked weekly — each
             row links to its matches, and the{" "}
             <Link href="/data" className="text-devil-bright hover:underline">coverage ledger</Link> shows what is
             sourced and what is still growing.

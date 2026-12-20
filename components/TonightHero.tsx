@@ -446,13 +446,7 @@ export function TonightHero({
 
   return (
     <div className="full-bleed-viewport relative">
-      <div className="flex items-center justify-end gap-3 border-y border-line bg-panel px-5 py-3 text-sm"><label htmlFor="night-era" className="text-ink-dim">Choose your era</label><select id="night-era" value={era} className="min-h-11 rounded border border-line bg-pitch px-3 text-ink" onChange={e => {
-        const value = e.target.value;
-        setEra(value);
-        bag.current.ids = [];
-        const next = liveNights.findIndex(n => n.framing === "great-night" && (value === "all" || (value === "before-1990" ? Number(n.year) < 1990 : Number(n.year) >= 1990)));
-        if (next >= 0) setRoll({ day: dayKey, index: next });
-      }}><option value="all">Across the years</option><option value="before-1990">Before 1990</option><option value="since-1990">1990 onwards</option></select></div>
+      <span role="status" className="sr-only">{night.year} · Manchester United {night.score} {night.opponent}</span>
       {/* The stage. Bleeds past the column to the page edges and pulls flush under
           the header so it reads as a floodlit field, not a card on a page. */}
       <Link
@@ -516,25 +510,30 @@ export function TonightHero({
         {/* The night, hung off the thread. */}
         <div
           key={night.id}
-          className="full-bleed-foreground surprise-in relative flex min-h-[24rem] flex-col justify-center py-12 pl-16 pr-5 sm:min-h-[32rem] sm:pl-32 sm:pr-10"
+          className="full-bleed-foreground surprise-in relative flex min-h-[20rem] flex-col justify-center py-9 pl-12 pr-5 sm:min-h-[25rem] sm:pl-24 sm:pr-10"
         >
-          <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.32em] text-devil-bright">
-            <span className="stat-num text-sm font-bold tracking-normal text-gold">{night.year}</span>
+          <p className="flex items-center gap-3 flex-wrap text-xs font-semibold uppercase tracking-[0.14em] text-devil-bright">
+            <time dateTime={night.id.slice(0, 10)} className="stat-num text-sm font-bold tracking-normal text-gold">
+              {new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", dateStyle: "medium" }).format(new Date(night.id.slice(0, 10)))}
+            </time>
             {night.live && <LivePulse />}
-            <span className={onThisDay ? "text-gold/95" : ""}>{night.eyebrow}</span>
+            <span className={onThisDay ? "text-gold/95" : ""}>{onThisDay ? "On this day" : "From the archive"}</span>
           </p>
 
           {night.line && (
             <p className="mt-6 max-w-2xl text-balance text-[1.5rem] font-semibold leading-[1.08] tracking-tight text-ink sm:text-4xl sm:leading-[1.1] lg:text-5xl">
-              {night.line}
+              {night.id === "2009-09-20-manchester-city-h"
+                ? "Bellamy equalised in the 90th minute. Michael Owen still had time."
+                : night.line.split(/(\d+[–-]\d+)/).map((part, i) => i % 2
+                  ? <span key={i} className="whitespace-nowrap">{part}</span> : part)}
             </p>
           )}
 
           {/* The match, given presence: the scoreline and the goals behind it. */}
-          <div className="mt-8 sm:mt-10">
+          <div className="mt-5 sm:mt-7">
             <p className="flex flex-wrap items-baseline gap-x-3 text-xl font-medium sm:text-2xl">
               <span className="text-ink">Manchester United</span>
-              <span className={`stat-num text-3xl font-bold sm:text-4xl ${night.tone}`}>{night.score}</span>
+              <span className={`stat-num whitespace-nowrap text-3xl font-bold sm:text-4xl ${night.tone}`}>{night.score}</span>
               <span className="text-ink">{night.opponent}</span>
               {night.scoreSuffix ? (
                 <span className="text-base font-normal text-ink-faint sm:text-xl">{night.scoreSuffix}</span>
@@ -549,42 +548,31 @@ export function TonightHero({
             <p className="mt-2.5 text-sm text-ink-faint">{night.meta}</p>
           </div>
 
-          <span className="mt-9 inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.18em] text-devil-bright sm:mt-11">
-            {night.cta}
+          <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.18em] text-devil-bright sm:mt-7">
+            Relive the match
             <span aria-hidden className="transition-transform duration-200 group-hover:translate-x-1">→</span>
           </span>
 
-          {/* A quieter second door: the thread doesn't end at the match — it runs on
-              down into the record below. This nudges you to follow it rather than click
-              through, so it suppresses the stage's link and scrolls to the foundation. */}
-          <span
-            aria-hidden
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-              document
-                .getElementById("the-record")
-                ?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-            }}
-            className="group/thread mt-3 inline-flex cursor-pointer items-center gap-1.5 self-start text-xs lowercase tracking-wide text-ink-faint transition-colors hover:text-ink-dim"
-          >
-            or follow the thread
-            <span className="transition-transform duration-300 group-hover/thread:translate-y-0.5">↓</span>
-          </span>
         </div>
       </Link>
 
+      <div className="flex items-center justify-between gap-2 border-y border-line bg-panel px-4 py-2 text-sm"><label htmlFor="night-era" className="sr-only">Choose your era</label><select id="night-era" value={era} className="min-h-11 rounded border border-line bg-pitch px-3 text-ink" onChange={e => {
+        const value = e.target.value;
+        setEra(value);
+        bag.current.ids = [];
+        const next = liveNights.findIndex(n => n.framing === "great-night" && (value === "all" || (value === "before-1990" ? Number(n.year) < 1990 : Number(n.year) >= 1990)));
+        if (next >= 0) setRoll({ day: dayKey, index: next });
+      }}><option value="all">All eras</option><option value="before-1990">Before 1990</option><option value="since-1990">1990 onwards</option></select>
       {canReroll && (
-        <div className="pointer-events-none absolute top-24 right-4 z-20 sm:right-6">
+        <div className="flex items-center">
           <button
             type="button"
             onClick={again}
             aria-label="Show another night"
             className="group/reroll tap-target pointer-events-auto flex items-center gap-2.5 focus-ring"
           >
-            <span className="text-xs lowercase tracking-wide text-ink-faint transition-colors group-hover/reroll:text-ink-dim">
-              another night
+            <span className="text-sm tracking-wide text-ink transition-colors group-hover/reroll:text-ink-dim">
+              Another night
             </span>
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line/45 bg-pitch/25 text-devil-bright/75 backdrop-blur-sm transition-colors group-hover/reroll:border-devil/35 group-hover/reroll:bg-pitch/40 group-hover/reroll:text-devil-bright group-active/reroll:scale-95 motion-reduce:group-active/reroll:scale-100">
               <span
@@ -597,6 +585,7 @@ export function TonightHero({
           </button>
         </div>
       )}
+      </div>
     </div>
   );
 }

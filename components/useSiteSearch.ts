@@ -17,7 +17,7 @@ export interface SiteSearchState {
 const EMPTY: SiteSearchState = { shaped: [], questions: [], entities: [], total: 0, displayTotal: 0, status: "idle" };
 let indexPromise: Promise<SearchIndex> | null = null;
 function loadSearchIndex(): Promise<SearchIndex> {
-  indexPromise ??= fetch("/data/search-index.json").then(res => {
+  indexPromise ??= fetch("/data/search-index.v2.json", { cache: "no-cache" }).then(res => {
     if (!res.ok) throw new Error(`search index ${res.status}`);
     return res.json() as Promise<SearchIndex>;
   }).catch(error => { indexPromise = null; throw error; });
