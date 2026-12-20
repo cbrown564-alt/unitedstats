@@ -1,3 +1,4 @@
+import positionFallbacks from "@/data/canonical/position-fallbacks.json";
 import cupHonourExceptions from "@/data/canonical/cup-honour-exceptions.json";
 import { getDb } from "./db";
 import { cachedQuery } from "./queryCache";
@@ -145,14 +146,40 @@ export interface LineupRow {
   /** Readable career position, e.g. "full-back" or "midfielder"; refines lateral
    * placement when the per-match role is missing. */
   career_label: string | null;
+  /** Display aid only. Never substitute this for a match's recorded role. */
+  typical_role?: string;
   started: number;
   bench: number;
   sub_on: number | null;
   sub_off: number | null;
 }
 
+// Only use a unique most frequent starting role, with at least two starts.
+// The small set of sourced profile positions covers players with no role history.
+function typicalRoles() {
+  return cachedQuery("typicalRoles", STATIC_REF_TTL_MS, () => {
+    const rows = getDb()
+      .prepare(
+        `WITH ranked AS (
+           SELECT l.player_id, l.role,
+                  RANK() OVER (PARTITION BY l.player_id ORDER BY COUNT(*) DESC) AS rank
+           FROM match_lineups l
+           LEFT JOIN player_positions pp ON pp.player_id = l.player_id
+           WHERE l.player_side = 'united' AND l.started = 1 AND l.bench = 0
+             AND l.player_id IS NOT NULL AND l.role IS NOT NULL AND l.role <> '' AND pp.bucket IS NULL
+           GROUP BY l.player_id, l.role HAVING COUNT(*) >= 2
+         )
+         SELECT player_id, role FROM ranked WHERE rank = 1 GROUP BY player_id HAVING COUNT(*) = 1`,
+      )
+      .all() as { player_id: string; role: string }[];
+    const roles = new Map(positionFallbacks.records.map((r) => [r.playerId, r.position]));
+    for (const row of rows) roles.set(row.player_id, row.role);
+    return roles;
+  });
+}
+
 export function lineupForMatch(matchId: string): LineupRow[] {
-  return getDb()
+  const lineup = getDb()
     .prepare(
       `SELECT l.player_id, p.name AS player_name, COALESCE(p.name, l.player_name, l.provider_id) AS player_display_name,
               l.player_side, l.provider_id, l.shirt, l.role, pp.bucket AS career_band, pp.position_label AS career_label,
@@ -163,6 +190,14 @@ export function lineupForMatch(matchId: string): LineupRow[] {
        WHERE l.match_id = ? ORDER BY l.player_side DESC, l.bench, l.started DESC, l.shirt, l.seq`,
     )
     .all(matchId) as LineupRow[];
+  let roles: Map<string, string> | undefined;
+  for (const row of lineup) {
+    if (row.player_side !== "united" || !row.player_id || row.role || row.career_band || row.career_label) continue;
+    roles ??= typicalRoles();
+    const typical = roles.get(row.player_id);
+    if (typical) row.typical_role = typical;
+  }
+  return lineup;
 }
 
 export function eloForMatch(matchId: string):

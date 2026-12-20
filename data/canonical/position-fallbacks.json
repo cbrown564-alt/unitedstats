@@ -1,0 +1,11 @@
+{
+  "sourceId": "transfermarkt-datasets",
+  "source": "players.csv.gz, sub_position",
+  "records": [
+    { "playerId": "andrey-santos", "providerId": "743600", "position": "Central Midfield" },
+    { "playerId": "carlos-baleba", "providerId": "973085", "position": "Defensive Midfield" },
+    { "playerId": "karl-darlow", "providerId": "99397", "position": "Goalkeeper" },
+    { "playerId": "shea-lacey", "providerId": "926309", "position": "Right Winger" },
+    { "playerId": "youri-tielemans", "providerId": "249565", "position": "Central Midfield" }
+  ]
+}

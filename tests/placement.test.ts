@@ -80,3 +80,12 @@ test("pitchPlacement orders 1999 title-decider defence left to right", () => {
     .map((p) => p!.lat);
   assert.deepEqual(lats, [0, 1, 1, 2]);
 });
+
+test("usual roles fill gaps without displacing recorded, historical or career evidence", () => {
+  const player = { role: null, shirt: 9, typical_role: "Left Midfield" };
+  assert.deepEqual(pitchPlacement(player, 2026), { band: "MID", lat: 0, via: "typical" });
+  assert.equal(pitchPlacement({ ...player, role: "Right-Back" }, 2026)?.band, "DEF");
+  assert.equal(pitchPlacement({ ...player, career_band: "FWD" }, 2026)?.via, "career");
+  assert.equal(pitchPlacement(player, 1968)?.via, "shirt");
+  assert.equal(pitchPlacement({ role: null, shirt: 1 }, 2026), null);
+});

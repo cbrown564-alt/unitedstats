@@ -5,13 +5,14 @@ export const PITCH_BAND_ORDER: PitchBand[] = ["FWD", "MID", "DEF", "GK"];
 
 const BANDS: PitchBand[] = ["GK", "DEF", "MID", "FWD"];
 
-export type PitchPlacement = { band: PitchBand; lat: number; via: "role" | "shirt" | "career" };
+export type PitchPlacement = { band: PitchBand; lat: number; via: "role" | "shirt" | "career" | "typical" };
 
 export type PitchPlacementInput = {
   role: string | null;
   shirt: number | null;
   career_band?: string | null;
   career_label?: string | null;
+  typical_role?: string;
 };
 
 /** Map a positional label to one of four bands; null if it cannot be placed. */
@@ -134,7 +135,7 @@ function careerPlacement(
 }
 
 /**
- * Resolve pitch placement through role → shirt (pre-1993) → career label/band.
+ * Resolve pitch placement through role → shirt (pre-1993) → career label/band → usual role.
  * Same evidence ladder as {@link FormationPitch}.
  */
 export function pitchPlacement(p: PitchPlacementInput, year: number | null): PitchPlacement | null {
@@ -151,7 +152,10 @@ export function pitchPlacement(p: PitchPlacementInput, year: number | null): Pit
     const sp = shirtPlacement(p.shirt, year);
     if (sp) return { ...sp, via: "shirt" };
   }
-  return careerPlacement(p, p.shirt);
+  const career = careerPlacement(p, p.shirt);
+  if (career) return career;
+  const band = roleBand(p.typical_role);
+  return band ? { band, lat: lateral(p.typical_role), via: "typical" } : null;
 }
 
 /** Band-only placement for gates that do not need lateral detail. */
