@@ -4,10 +4,10 @@ import { createContext, useContext, useEffect, useState, useSyncExternalStore, t
 import { loadMatchesCatalog, peekMatchesCatalog } from "@/lib/matches/loadCatalog";
 import type { MatchesCatalog } from "@/lib/matches/catalogTypes";
 
-const MatchesCatalogContext = createContext<MatchesCatalog | null | undefined>(undefined);
+const MatchesCatalogContext = createContext<MatchesCatalog | null | false | undefined>(undefined);
 
-function useCatalogState(enabled = true): MatchesCatalog | null {
-  const [catalog, setCatalog] = useState<MatchesCatalog | null>(peekMatchesCatalog);
+function useCatalogState(enabled = true): MatchesCatalog | null | false {
+  const [catalog, setCatalog] = useState<MatchesCatalog | null | false>(peekMatchesCatalog);
 
   useEffect(() => {
     if (!enabled) return;
@@ -17,7 +17,7 @@ function useCatalogState(enabled = true): MatchesCatalog | null {
         if (!cancelled) setCatalog(data);
       })
       .catch(() => {
-        if (!cancelled) setCatalog(null);
+        if (!cancelled) setCatalog(false);
       });
     return () => {
       cancelled = true;
@@ -46,5 +46,9 @@ export function useMatchesCatalog(): MatchesCatalog | null {
   // the catalog until hydration is done so the first client render matches the HTML.
   const hydrated = useSyncExternalStore(subscribeNever, clientSnapshot, serverSnapshot);
   if (!hydrated) return null;
-  return fromContext === undefined ? local : fromContext;
+  return (fromContext === undefined ? local : fromContext) || null;
+}
+
+export function useMatchesCatalogFailed() {
+  return useContext(MatchesCatalogContext) === false;
 }

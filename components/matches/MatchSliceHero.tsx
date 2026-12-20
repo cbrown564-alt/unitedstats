@@ -31,10 +31,10 @@ export function MatchSliceHero({
   const showSpine = !hasFilters && sequence.length >= 24 && !pinnedResult;
 
   return (
-    <section className="rounded-xl border border-line bg-panel p-3 shadow-[inset_0_1px_0_rgb(255_255_255_/_0.04)] sm:p-5">
+    <section className="py-4">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-faint">
-          {hasFilters ? "This slice" : "All matches"}
+          {hasFilters ? "Selected matches" : "All matches"}
         </h2>
         {summary.first && (
           <span className="stat-num text-xs text-ink-faint">
@@ -84,7 +84,7 @@ export function MatchSliceHero({
           )}
         </>
       ) : (
-        <p className="mt-2 text-sm text-ink-dim">No matches fit this filter. Loosen a control or clear the slice.</p>
+        <p className="mt-2 text-sm text-ink-dim">No matches fit this filter. Try another filter.</p>
       )}
     </section>
   );

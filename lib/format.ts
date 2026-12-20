@@ -311,6 +311,7 @@ function normalizeCareerSpan(raw: string): string {
  * string; open-ended careers read as "present".
  */
 export function playerCareerSpan(p: CareerSpanSource): string | null {
+  if (p.first_year != null && p.first_year === p.last_year) return String(p.first_year);
   if (p.first_year != null) return fmtYearRange(p.first_year, p.last_year);
   if (p.career?.trim()) return normalizeCareerSpan(p.career);
   return null;

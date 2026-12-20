@@ -89,6 +89,27 @@ export function buildMatchesPageViewFromCatalog(
   const total = filtered.length;
   const pageRows = filtered.slice(offset, offset + pageLimit);
   const summary = catalogSummary(filtered);
+  const goals = new Map<string, number>();
+  for (const match of filtered) {
+    for (const event of match.goalEvents) {
+      const id = event.player_id;
+      if (!id || event.type === "own-goal-for" || event.player_side !== "united" || !catalog.playerNames[id]) continue;
+      goals.set(id, (goals.get(id) ?? 0) + 1);
+    }
+  }
+  const formBook = {
+    venues: [
+      ["H", "Home"],
+      ["A", "Away"],
+      ["N", "Neutral"],
+    ].map(([key, name]) => ({
+      name,
+      record: catalogSummary(filtered.filter((match) => match.venue === key)),
+    })),
+    scorers: Array.from(goals, ([id, goals]) => ({ id, name: catalog.playerNames[id], goals }))
+      .sort((a, b) => b.goals - a.goals || a.name.localeCompare(b.name, "en-GB"))
+      .slice(0, 6),
+  };
   const hasFilters = hasActiveMatchFilters(sp);
   const pinnedResult = sp.result && RESULT_NOUN[sp.result] ? sp.result : undefined;
 
@@ -106,9 +127,10 @@ export function buildMatchesPageViewFromCatalog(
     rows: pageRows.map(toMatchRow),
     total,
     summary,
+    formBook,
     sequence:
       !hasFilters && total >= 24
-        ? [...filtered]
+        ? [...catalog.matches]
             .reverse()
             .map((row) => ({
               id: row.id,

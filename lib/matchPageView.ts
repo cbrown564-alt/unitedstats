@@ -21,6 +21,10 @@ export type MatchPageView = {
   rows: MatchRow[];
   total: number;
   summary: MatchesSummary;
+  formBook?: {
+    venues: { name: string; record: MatchesSummary }[];
+    scorers: { id: string; name: string; goals: number }[];
+  };
   sequence: SequenceMatch[];
   seasons: string[];
   decades: DecadeBucket[];

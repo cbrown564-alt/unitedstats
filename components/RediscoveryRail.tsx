@@ -7,7 +7,7 @@ import { ThreadSignalKnot } from "@/components/ThreadSignalKnot";
 const SCORE_TONE: Record<string, string> = {
   "text-win": "text-win",
   "text-loss": "text-loss",
-  "text-draw": "text-ink",
+  "text-draw": "text-draw",
 };
 
 /** A compact match door with an explicit reason for the editorial choice. */

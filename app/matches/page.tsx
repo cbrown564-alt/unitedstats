@@ -1,5 +1,5 @@
 import type { Metadata } from "@/src/rt/metadata";
-import { PageHeader } from "@/components/PageHeader";
+import { sitemapMatchIds } from "@/lib/discovery";
 import { MatchesCatalogProvider } from "@/components/matches/MatchesCatalogContext";
 import { MatchesPageClient } from "@/components/matches/MatchesPageClient";
 import { buildMatchesPageView } from "@/lib/buildMatchesPageView";
@@ -11,13 +11,8 @@ export default function MatchesPage() {
   const defaultView = buildMatchesPageView({});
 
   return (
-    <div className="space-y-7">
-      <PageHeader eyebrow="Fixture record" title="Matches" deferOnMobile>
-        Every official match since 1886. Filter by era, competition, opponent, or result.
-      </PageHeader>
-      <MatchesCatalogProvider>
-        <MatchesPageClient defaultView={defaultView} />
-      </MatchesCatalogProvider>
-    </div>
+    <MatchesCatalogProvider>
+      <MatchesPageClient defaultView={defaultView} published={sitemapMatchIds()} />
+    </MatchesCatalogProvider>
   );
 }

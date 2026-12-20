@@ -1,8 +1,4 @@
-/**
- * Client-safe homepage spark selection. No SQLite — the catalog is built at
- * export time and the browser re-picks today's night from it.
- */
-
+/** Shared archive selection types and UTC date helpers. */
 export interface GreatNight {
   id: string;
   href: string;
@@ -50,27 +46,4 @@ export function dayOfYear(d: Date): number {
 
 export function monthDayOfDate(d: Date): string {
   return `${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
-}
-
-export function selectGreatNights(
-  catalog: HomepageNightCatalog,
-  now: Date,
-): { nights: GreatNight[]; seed: number } {
-  const todayKey = monthDayOfDate(now);
-  const lead = catalog.leadByMonthDay[todayKey];
-  const pool: GreatNight[] = catalog.pool.map((night) => ({
-    ...night,
-    live: false,
-    framing: "great-night",
-  }));
-  if (lead) {
-    const index = pool.findIndex((night) => night.id === lead.id);
-    if (index >= 0) {
-      pool[index] = lead;
-      return { nights: pool, seed: index };
-    }
-    return { nights: [lead, ...pool], seed: 0 };
-  }
-  if (pool.length > 0) return { nights: pool, seed: dayOfYear(now) % pool.length };
-  return { nights: [], seed: 0 };
 }

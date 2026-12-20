@@ -273,7 +273,7 @@ function FacetEditor({
       />
       <button
         type="submit"
-        className="min-h-[2.375rem] shrink-0 rounded-md bg-devil px-3 text-xs font-semibold text-ink transition-colors hover:bg-devil-bright focus-ring"
+        className="min-h-[2.375rem] shrink-0 rounded-md bg-devil px-3 text-xs font-semibold text-white transition-colors hover:bg-devil-bright focus-ring"
       >
         Apply
       </button>
