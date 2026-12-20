@@ -30,16 +30,26 @@ try {
     });
 
     await page.goto("/");
-    const hero = page.locator("#the-spark");
-    const night = hero.locator("a[data-analytics-event='night_click']");
-    await night.waitFor();
-    const first = await night.getAttribute("href");
-    await hero.getByRole("button",{name:"Show another night"}).click();
-    await page.waitForFunction(prev => document.querySelector("#the-spark a").getAttribute("href") !== prev, first);
-    await hero.getByLabel("Choose your era").selectOption("before-1990");
-    await page.waitForFunction(() => Number(document.querySelector("#the-spark time").dateTime.slice(0,4)) < 1990);
+    const lead = page.locator(".front-lead h1 a");
+    await lead.waitFor();
+    assert.equal(await lead.getAttribute("href"), "/match/1968-05-29-benfica-n");
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1));
-    const box = page.locator("header input[role=combobox]:visible").last();
+    await lead.click();
+    await page.getByText("View formation", { exact: true }).first().click();
+    const formation = page.locator(".team-diagram").first();
+    await formation.waitFor();
+    assert.equal(await formation.locator(".team-shirt").count(), 11);
+    await page.goto("/");
+    // The archive requests its catalogue after hydration, when the masthead is interactive.
+    const [catalog] = await Promise.all([
+      page.waitForResponse("**/data/matches-catalog.*.json"),
+      page.locator(".front-registers a[href='/matches']").first().click(),
+    ]);
+    assert.ok(catalog.ok());
+    await page.locator(".fb-sheet").waitFor();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1));
+    await page.locator(".paper-search").click();
+    const box = page.getByRole("dialog").getByRole("combobox");
     for (const [query, expected] of [
       ["did United ever beat Barcelona",/Yes\. Record against FC Barcelona/],
       ["record away at Liverpool",/Record away at Liverpool/],
