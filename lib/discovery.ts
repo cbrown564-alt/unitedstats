@@ -42,6 +42,7 @@ export function sitemapStaticPaths(): string[] {
     "/explore",
     "/stories",
     "/notebook",
+    "/your-united",
     "/seasons",
     "/managers",
     "/analytics",

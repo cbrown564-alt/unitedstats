@@ -19,6 +19,7 @@ const EXPECTED_STATIC = [
   "/managers",
   "/matches",
   "/notebook",
+  "/your-united",
   "/players",
   "/search",
   "/seasons",

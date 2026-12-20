@@ -56,6 +56,10 @@ export default function ExplorePage() {
       <nav aria-label="Choose how to explore" className="flex flex-wrap gap-3 text-sm text-devil-bright">{[["stories", "Read a story"], ["questions", "Find an answer"], ["comparisons", "Compare careers"]].map(([id, label]) => <a key={id} href={`#${id}`} className="min-h-11 rounded-full border border-line px-4 py-3 focus-ring">{label}</a>)}</nav>
       <section id="stories" className="scroll-mt-24 space-y-4"><SectionHead title="Stories" aside={<Link href="/stories" className="text-devil-bright">The story collection →</Link>} /><ul className="grid gap-3 sm:grid-cols-2">{JOURNEY_CHAPTERS.map((chapter, i) => <li key={chapter.slug} className={JOURNEY_CHAPTERS.length % 2 === 1 && i === JOURNEY_CHAPTERS.length - 1 ? "sm:col-span-2" : undefined}><Link href={chapter.href} data-analytics-event="related_content_click" className="block h-full rounded-xl border border-line bg-panel p-5 hover:border-devil focus-ring"><h2 className="display text-xl">{chapter.title}</h2><p className="mt-2 text-sm text-ink-dim">{chapter.description}</p><span className="mt-4 block text-sm text-devil-bright">Read the story →</span></Link></li>)}</ul></section>
 
+      <Link href="/your-united" className="block rounded-xl border border-line bg-panel p-5 hover:border-devil">
+        <h2 className="display text-xl">Compare two generations →</h2>
+        <p className="mt-2 text-ink-dim">Choose two first seasons and find out how many United matches you share.</p>
+      </Link>
       <Link href="/notebook" className="block rounded-xl border border-line bg-panel p-5 hover:border-devil"><h2 className="display text-xl">The United notebook →</h2><p className="mt-2 text-ink-dim">Ten questions answered from the match sheets. Start with the equaliser before the winner.</p></Link>
       <section id="questions" className="scroll-mt-24 space-y-4">
         <SectionHead

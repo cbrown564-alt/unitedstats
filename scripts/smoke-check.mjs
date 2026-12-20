@@ -41,7 +41,7 @@ if (health) {
   if (!body.ok || !(body.matches > 0)) fail(`/api/health body ${JSON.stringify(body)}`);
   else console.log(`smoke-check: health snapshot reports ${body.matches} matches`);
 }
-for (const path of ["/", "/matches", "/notebook", "/seasons", "/player/wayne-rooney"]) await check(path);
+for (const path of ["/", "/matches", "/notebook", "/your-united", "/seasons", "/player/wayne-rooney"]) await check(path);
 await check("/match/not-a-published-match", { expectStatus: 307, redirectTo: "/record?kind=match" });
 
 if (failed) {

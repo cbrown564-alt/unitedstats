@@ -116,6 +116,13 @@ export default function Home() {
         </section>
       </div>
 
+      <Link href="/your-united" className="focus-ring group block rounded-xl border border-line bg-panel px-5 py-7 hover:border-devil sm:p-9">
+        <p className="text-xs font-semibold uppercase tracking-widest text-gold">Your United</p>
+        <h2 className="display mt-2 text-2xl sm:text-4xl">Which season made you a Red?</h2>
+        <p className="mt-3 max-w-xl text-ink-dim">Find your first fixture, the players who scored most often and the games you share with another generation.</p>
+        <span className="mt-5 block text-devil-bright group-hover:underline">See your years →</span>
+      </Link>
+
       <section id="red-thread-film" className="rounded-xl border border-line bg-panel p-5 sm:p-7" aria-labelledby="home-film-title">
         <h2 id="home-film-title" className="display text-2xl">Best. Ronaldo. Two No. 7s.</h2>
         <p className="my-3 text-sm text-ink-dim">Their highest-scoring United seasons came forty years apart. A twenty-second introduction.</p>
