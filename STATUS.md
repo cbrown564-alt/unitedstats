@@ -277,7 +277,7 @@ In the order the evidence suggests.
 ### Minor known backlog
 
 - Strict player-media coverage is not part of CI.
-- One logged Worker 500 on 2026-12-18 (`GET /index.html` threw `Error: record snapshot not installed at look` in `dbReplay`).
+- One logged Worker 500 on 2026-12-18 (`GET /index.html` threw `Error: record snapshot not installed at look` in `dbReplay`): root cause was `src/middleware.ts` matching `live[pathname]` after stripping only a trailing `/`, so `/index.html` bypassed `ensureReplay()`. Fixed in `src/middleware.ts` by stripping `/index.html` as well.
 - Pre-war own-goal scorers without identities still render as `Unknown`.
 - The home defeat to Bournemouth (0–3, 25 October 2026) has a lineup but no
   goal events (*measured 2026-12-09*).

@@ -330,8 +330,10 @@ showed “No data available” for both 30d and 90d.)
    index coverage.
 4. **Filter/segment bot traffic when judging Umami** — focus on UK/US/EU and
    organic search / referral cohorts rather than headline visitor counts.
-5. **Investigate the one-off `GET /index.html` snapshot error** (`record
-   snapshot not installed at look`).
+5. **Fix the one-off `GET /index.html` snapshot error** (`record snapshot not
+   installed at look`). Root cause: `src/middleware.ts` only stripped trailing
+   `/` before looking up `LIVE_ROUTES`, letting `/index.html` bypass
+   `ensureReplay()`. Fixed in `src/middleware.ts` on 2026-12-20.
 6. **Run Phase 9 representative-fan validation** — analytics confirm the
    night-to-thread and story loops are still nearly unseen organically (1
    `story_start`, 1 `night_click`, 1 `related_content_click` in 90 days).

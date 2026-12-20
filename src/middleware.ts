@@ -31,7 +31,8 @@ async function snapshot(name: string, origin: URL, reason: string): Promise<Resp
 
 export const onRequest = defineMiddleware(async (context, next) => {
   if (context.isPrerendered) return next();
-  const name = live[context.url.pathname.replace(/\/$/, "") || "/"];
+  const pathname = context.url.pathname.replace(/(?:\/index\.html|\/)$/, "") || "/";
+  const name = live[pathname];
   if (!name) return next();
 
   let editorial;
