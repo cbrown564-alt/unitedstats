@@ -16,7 +16,8 @@ import { DataGapsQueue } from "@/components/data/DataGapsQueue";
 import { SourceRegister } from "@/components/data/SourceRegister";
 import { DataTable } from "@/components/DataTable";
 import { enrichDataGaps } from "@/lib/dataGaps";
-import { fmtNum, pct, COMPETITION_TYPE_LABELS } from "@/lib/format";
+import { coveragePercent as pct } from "@/lib/coveragePercent";
+import { fmtNum, COMPETITION_TYPE_LABELS } from "@/lib/format";
 import { CORRECTION_STATUS_URL } from "@/lib/corrections";
 import {
   API_INDEX_PATH,
@@ -116,7 +117,7 @@ export default function DataPage() {
                 </div>
                 <dl className="flex flex-wrap items-end gap-x-8 gap-y-3.5 border-l border-line pl-6">
                   {[
-                    ["Complete goalscorer rows", overview.completeScorers],
+                    ["United score accounted for", overview.completeScorers],
                     ["Starting XIs", overview.withStartingLineups],
                     ["Attendances", overview.withAttendance],
                   ].map(([label, value]) => (
@@ -138,8 +139,10 @@ export default function DataPage() {
                 className="mt-4"
                 slice={`all ${fmtNum(overview.matches)} matches in the database, grouped by decade. Every match carries a result row.`}
               >
-                Intensity and the cell value are the share of each decade&apos;s matches that carry the layer. The
-                all-time column on the right is the same share across the whole record.
+                United scores count as accounted for when United scored zero or the scoring record is complete.
+                Starting XIs require eleven distinct identified starters. Card, assist and opposition goal figures
+                show matches with at least one recorded event. An empty record could mean no event or missing data.
+                Source availability is unknown for those rows.
               </CoverageNote>
             </div>
           </section>
@@ -148,8 +151,7 @@ export default function DataPage() {
         {/* Act II — coverage by competition */}
         <div className="space-y-6">
           <Act n="02" kicker="The other cut" title="Coverage by competition type">
-            The same layers, sliced by competition rather than by decade — league fixtures are the best-covered, the
-            deep cup and European archive the thinnest.
+            Compare the United scoring record and complete starting XIs across competitions.
           </Act>
 
           <DataTable

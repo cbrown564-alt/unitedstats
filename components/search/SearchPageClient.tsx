@@ -135,7 +135,7 @@ export function SearchPageClient() {
 
   const result = searchPageClient(q, index, { kind, page, pageSize: PAGE_SIZE });
   const { questions, groups, counts, total } = result;
-  const hasAnswers = questions.length > 0;
+  const hasAnswers = questions.length > 0 || result.shaped.length > 0;
   const suggestions = total === 0 && !hasAnswers ? runClientSearch(q, index, 8).entities : [];
   const facetHref = (nextKind: string | undefined) => `/search${queryString({ q, kind: nextKind })}`;
 
@@ -150,6 +150,13 @@ export function SearchPageClient() {
       </PageHeader>
       <SearchForm q={q} />
 
+      {result.shaped.map(answer => (
+        <Link key={answer.href + answer.title} href={answer.href} className="block rounded-xl border border-line bg-panel p-5">
+          <strong className="block text-xl">{answer.title}</strong>
+          <span className="my-2 block text-ink">{answer.summary}</span>
+          <span className="text-sm text-ink-dim">{answer.coverage?.label} · {answer.hrefLabel}</span>
+        </Link>
+      ))}
       {questions.length > 0 && (
         <section className="space-y-2">
           <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-faint">{KIND_HEADINGS.question}</h2>

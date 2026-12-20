@@ -453,15 +453,15 @@ function buildAttackingMetrics(
     },
     {
       label: "Assists",
-      a: a.assists,
-      b: b.assists,
+      a: assistCovered(aArc) ? a.assists : null,
+      b: assistCovered(bArc) ? b.assists : null,
       fmt: "int",
       better: "higher",
       comparable: assistsComparable,
       note: assistsComparable
         ? "Curated 1987–88 to 2014–15 lane plus match events after."
         : `${uncoveredName} predates assist recording (from 1987–88) — the gap is an artifact of the record, not the player.`,
-      rate: { a: per90Rate(a.assists, aMinutes), b: per90Rate(b.assists, bMinutes), label: "Assists per 90", fmt: "dec2" },
+      rate: { a: assistCovered(aArc) ? per90Rate(a.assists, aMinutes) : null, b: assistCovered(bArc) ? per90Rate(b.assists, bMinutes) : null, label: "Assists per 90", fmt: "dec2" },
     },
     ...(pa || pb
       ? [{

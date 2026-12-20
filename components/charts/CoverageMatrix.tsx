@@ -1,4 +1,5 @@
-import { fmtNum, pct } from "@/lib/format";
+import { coveragePercent as pct, coverageNumber } from "@/lib/coveragePercent";
+import { fmtNum } from "@/lib/format";
 
 /**
  * The whole trust story as one object: every detail layer (rows) against every
@@ -40,12 +41,12 @@ type FacetKey = keyof Omit<DecadeRow, "decade" | "matches">;
 
 const FACETS: { key: FacetKey | "result"; label: string; note: string }[] = [
   { key: "result", label: "Result", note: "the spine — every match" },
-  { key: "completeScorers", label: "United scorers", note: "complete goal list" },
-  { key: "withOppositionGoals", label: "Opposition goals", note: "who scored against" },
+  { key: "completeScorers", label: "United scorers", note: "score accounted for" },
+  { key: "withOppositionGoals", label: "Opposition goals", note: "at least one recorded" },
   { key: "withStartingLineups", label: "Starting XI", note: "the eleven named" },
-  { key: "withCards", label: "Cards", note: "bookings recorded" },
+  { key: "withCards", label: "Cards", note: "at least one recorded" },
   { key: "withAttendance", label: "Attendance", note: "crowd recorded" },
-  { key: "withAssists", label: "Assists", note: "source-limited to recent eras" },
+  { key: "withAssists", label: "Assists", note: "at least one recorded" },
 ];
 
 /** Background red ramp; a >0 cell keeps a floor so it never reads as truly empty. */
@@ -111,7 +112,7 @@ export function CoverageMatrix({ rows, totals }: { rows: DecadeRow[]; totals: To
                       className={`flex min-h-[2.1rem] items-center justify-center rounded-[2px] ${inkFor(frac)}`}
                       style={{ backgroundColor: fill(frac) }}
                     >
-                      <span className="stat-num text-[11px]">{Math.round(frac * 100)}</span>
+                      <span className="stat-num text-[11px]">{coverageNumber(frac)}</span>
                     </div>
                   );
                 })}
@@ -121,7 +122,7 @@ export function CoverageMatrix({ rows, totals }: { rows: DecadeRow[]; totals: To
                   style={{ backgroundColor: fill(totalFrac) }}
                 >
                   <span className={`stat-num text-sm font-semibold ${totalFrac >= 0.45 ? "text-ink" : "text-ink-dim"}`}>
-                    {Math.round(totalFrac * 100)}%
+                    {coverageNumber(totalFrac)}%
                   </span>
                 </div>
               </div>

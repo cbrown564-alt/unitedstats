@@ -212,7 +212,7 @@ function lateGoalBeatFanCopy(tag: string): { title: string; note: string } {
     case "The original":
       return {
         title: "Sheffield Wednesday",
-        note: "Bruce twice in stoppage time — where they started saying it.",
+        note: "Bruce equalised in the 86th minute and won it in stoppage time — where they started saying it.",
       };
     case "The Treble":
       return {
@@ -315,10 +315,10 @@ function LateGoalsModule({ variant }: ModuleProps) {
       <ThreadBeatRow
         lead={
           <>
-            <ThreadUnderline>Fergie time</ThreadUnderline> — goals after the 85th rose from{" "}
+            <ThreadUnderline>Fergie time</ThreadUnderline> — among timed United goals, the share after the 85th rose from{" "}
             <ThreadUnderline>{betweenLate ?? busbyLate}</ThreadUnderline> to{" "}
             <ThreadUnderline>{fergLate}</ThreadUnderline> under Ferguson, and to{" "}
-            <ThreadUnderline>{sinceLate}</ThreadUnderline> since, mostly in added time.
+            <ThreadUnderline>{sinceLate}</ThreadUnderline> since. Earlier sources rarely marked added time separately.
             Three nights: Wednesday, Barcelona, Brentford.
           </>
         }
@@ -362,7 +362,7 @@ function LateGoalsModule({ variant }: ModuleProps) {
       variant={variant}
       visual={lateGoalsVisual}
       visualLabel="Fergie time"
-      finding={`For decades about ${betweenLate ?? busbyLate} of United goals came after the 85th; under Ferguson it rose to ${fergLate}, and since he left it has climbed to ${sinceLate} — mostly in added time, not the last five regulation minutes. Bruce against Sheffield Wednesday is where the phrase stuck; Teddy and Ole in Barcelona made it myth; McTominay against Brentford shows the habit outlived the manager.`}
+      finding={`For decades about ${betweenLate ?? busbyLate} of timed United goals came after the 85th; under Ferguson it rose to ${fergLate}, and since he left it has climbed to ${sinceLate}. Added-time reporting varies by era. Bruce against Sheffield Wednesday is where the phrase stuck; Teddy and Ole in Barcelona made it myth; McTominay against Brentford shows the habit outlived the manager.`}
       slice="United goals with a recorded minute — penalties and own goals included — grouped by manager era and by decade. The post-85th window is split between minutes 86–90 and stoppage time (90+, with added time folded into the final minute)."
       coverage={`${fmtNum(timed.timed)} of ${fmtNum(timed.total)} recorded United goals carry a minute, and that data thins quickly before the 1990s. Stoppage-time goals are only separable where a source marks them "90+" — largely a modern convention — so the stoppage segment reads near zero in the early decades partly because it went unrecorded, not only because added time was shorter.`}
     >
@@ -612,7 +612,7 @@ function FergusonEraModule({ variant }: ModuleProps) {
           detail: `${ordinal(m.league.position)} under ${m.managerName}`,
           tone: m.tone === "peak" ? "var(--color-gold)" : m.tone === "floor" ? "var(--color-loss)" : "var(--color-devil-bright)",
           highlight: m.tone === "peak",
-          note: m.note.split(".").slice(0, 2).join(".") + (m.note.includes(".") ? "." : ""),
+          note: m.note,
         }))}
       />
       <div className="space-y-2">
@@ -766,7 +766,7 @@ function trebleBeatFanCopy(matchId: string): { title: string; note?: string } {
     return { title: "The title", note: "Final day at Old Trafford. One point clear. Came from behind anyway." };
   }
   if (matchId.includes("newcastle-united")) {
-    return { title: "Wembley", note: "Five days after the league — the Double was on the line." };
+    return { title: "Wembley", note: "Six days after the league — the Double was on the line." };
   }
   if (matchId.includes("bayern-munich")) {
     return { title: "Barcelona", note: "Basler had it won. Teddy in the 91st. Ole in the 93rd." };
@@ -805,7 +805,7 @@ function TrebleModule({ variant }: ModuleProps) {
         lead={
           <>
             You know how this ends — <ThreadUnderline>ten days in {month}</ThreadUnderline>, three trophies,
-            the only English Treble. <ThreadUnderline>{fmtNum(runPlayed)} matches</ThreadUnderline> to get there,{" "}
+            the first English continental Treble. <ThreadUnderline>{fmtNum(runPlayed)} matches</ThreadUnderline> to get there,{" "}
             <ThreadUnderline>{fmtNum(trebleLosses)} defeats</ThreadUnderline> in the competitions that mattered — then Spurs,
             Newcastle, and that night in the Nou Camp.
           </>
@@ -855,7 +855,7 @@ function TrebleModule({ variant }: ModuleProps) {
       variant={variant}
       visual={trebleVisual}
       visualLabel="Ten days in May"
-      finding={`Spurs on the final day, Newcastle at Wembley five days later, Barcelona and two goals after the 90th. Underneath: ${fmtNum(runPlayed)} matches across league, cup and Europe, ${fmtNum(trebleLosses)} defeats, the only English Treble — all inside ${spanDays} days in ${month} ${year}.`}
+      finding={`Spurs on the final day, Newcastle at Wembley six days later, Barcelona and two goals after the 90th. Underneath: ${fmtNum(runPlayed)} matches across league, cup and Europe, ${fmtNum(trebleLosses)} defeats, the first English continental Treble — all inside ${spanDays} days in ${month} ${year}.`}
       slice={`Every match of ${season} is in the timeline up top. The matches below show who scored and when in the decisive games and semi-finals — the deciding legs that forged the Treble, not the full two-legged ties (scoreless first legs omitted).`}
       coverage="Full 1998-99 match and goal record across all three competitions."
     >
@@ -1266,9 +1266,9 @@ function FortressModule({ variant }: ModuleProps) {
       <ThreadBeatRow
         lead={
           <>
-            Score first at Old Trafford and you expect to keep it — <ThreadUnderline>{fmtNum(unbeatenSince.run)} home league games</ThreadUnderline>{" "}
+            From games with complete goal timings, we can verify <ThreadUnderline>{fmtNum(unbeatenSince.run)} home league games</ThreadUnderline>{" "}
             led at half-time without losing since {lastLoss ? lastLoss.date.slice(0, 4) : leadHeld.from.slice(0, 4)}.
-            The fortress is real; the numbered dots below are the nights it nearly cracked.
+            The numbered dots show close calls in this sample.
           </>
         }
         beats={[
@@ -1279,7 +1279,7 @@ function FortressModule({ variant }: ModuleProps) {
             title: "The last time",
             detail: `Lost ${lastLoss.gf}–${lastLoss.ga} v ${lastLoss.opponent_name}`,
             tone: "var(--color-loss)",
-            note: "The lead was lost at half-time — and the unbeaten run began the next time.",
+            note: "United led at half-time but lost after the break.",
           },
           ...closeCalls.slice(0, 2).map((g, i) => ({
             id: g.id,
@@ -1320,11 +1320,11 @@ function FortressModule({ variant }: ModuleProps) {
       visualLabel="Fortress OT"
       finding={
         lastLoss
-          ? `Lead at half-time at Old Trafford in the league and United have not lost since ${fmtDate(lastLoss.date)} — ${fmtNum(unbeatenSince.run)} games and counting. Across every verifiable home league game led at the break (${leadHeld.from.slice(0, 4)}–${leadHeld.to.slice(0, 4)}): ${fmtNum(leadHeld.w)} wins, ${fmtNum(leadHeld.d)} draws, lead lost ${fmtNum(leadLosses.length)} times.`
+          ? `Lead at half-time at Old Trafford in the league and United have not lost since ${fmtDate(lastLoss.date)} — ${fmtNum(unbeatenSince.run)} verified games with complete goal timings. Across every verifiable home league game led at the break (${leadHeld.from.slice(0, 4)}–${leadHeld.to.slice(0, 4)}): ${fmtNum(leadHeld.w)} wins, ${fmtNum(leadHeld.d)} draws, lead lost ${fmtNum(leadLosses.length)} times.`
           : `Across ${fmtNum(leadHeld.games.length)} home league games led at half-time (${leadHeld.from.slice(0, 4)}–${leadHeld.to.slice(0, 4)}): ${fmtNum(leadHeld.w)} wins, ${fmtNum(leadHeld.d)} draws, no defeats.`
       }
       slice="Old Trafford home league games where United led at half-time, the half-time score reconstructed from minute-stamped goal events. Restricted to matches whose goals all carry a minute, so it is the verifiable part of the record rather than a single continuous run."
-      coverage={`Half-time scores only reconstruct where every goal has a recorded minute, so these ${fmtNum(leadHeld.games.length)} games are a sample, not a sequence. Opta, working from complete half-time data, puts the current unbeaten run at 400 home league games led at half-time — W365 D35 — back to August 1984.`}
+      coverage={`Half-time scores only reconstruct where every goal has a recorded minute, so these ${fmtNum(leadHeld.games.length)} games are a sample, not a sequence.`}
     >
       {closeCalls.length > 0 && (
         <div>

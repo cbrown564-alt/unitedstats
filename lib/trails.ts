@@ -1311,7 +1311,7 @@ export function postFergusonFloorMoments(): PostFergusonFloorMoment[] {
       first,
       "first",
       "First season after Ferguson",
-      "Seven weeks after Ferguson left, United finished seventh — their lowest placing since 1990 and the first campaign outside the top four in twenty years.",
+      "In the first season after Ferguson left, United finished seventh — their lowest placing since 1990 and the first campaign outside the top four in twenty years.",
       "first",
     ),
     toMoment(
@@ -1319,7 +1319,7 @@ export function postFergusonFloorMoments(): PostFergusonFloorMoment[] {
       "best",
       "Best finish since Ferguson",
       best.position === 2
-        ? "Nineteen points behind City, but second place — as close as any successor has come to bridging the gap."
+        ? "Second place was the highest finish of the post-Ferguson era."
         : `Finished ${ord(best.position)} — the best league campaign of the post-Ferguson era.`,
       "peak",
       bestFootnote,
@@ -1328,7 +1328,7 @@ export function postFergusonFloorMoments(): PostFergusonFloorMoment[] {
       worst,
       "worst",
       "Worst finish since Ferguson",
-      worst.position >= 15
+      worst.position === 15
         ? "Fifteenth in the table — three places off the relegation zone, the lowest finish in the Premier League era."
         : `Finished ${ord(worst.position)} — the lowest United have finished since May 2013.`,
       "floor",

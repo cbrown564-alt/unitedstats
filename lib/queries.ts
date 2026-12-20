@@ -1796,21 +1796,22 @@ const OPP_GOALS_EXISTS = `EXISTS (
  * The surrounding query must expose `m` (matches); callers add their own
  * leading columns (and GROUP BY for the per-type variant).
  */
+const COMPLETE_XI = `(SELECT COUNT(*) = 11 AND COUNT(DISTINCT NULLIF(TRIM(l.player_id), '')) = 11
+  FROM match_lineups l
+  WHERE l.match_id = m.id AND l.player_side = 'united' AND l.started = 1)`;
+
 const COVERAGE_FACETS = `
   SUM(CASE WHEN EXISTS (
     SELECT 1 FROM match_events e
     WHERE e.match_id = m.id AND e.type IN ('goal','pen-goal','own-goal-for')
   ) THEN 1 ELSE 0 END) withScorers,
-  SUM(m.events_complete = 1) completeScorers,
+  SUM(m.gf = 0 OR m.events_complete = 1) completeScorers,
   SUM(CASE WHEN ${OPP_GOALS_EXISTS} THEN 1 ELSE 0 END) withOppositionGoals,
   SUM(CASE WHEN EXISTS (
     SELECT 1 FROM match_events e
     WHERE e.match_id = m.id AND (e.assist_player_id IS NOT NULL OR e.assist_name IS NOT NULL)
   ) THEN 1 ELSE 0 END) withAssists,
-  SUM(CASE WHEN EXISTS (
-    SELECT 1 FROM match_lineups l
-    WHERE l.match_id = m.id AND l.player_side = 'united' AND l.started = 1
-  ) THEN 1 ELSE 0 END) withStartingLineups,
+  SUM(${COMPLETE_XI}) withStartingLineups,
   SUM(CASE WHEN EXISTS (
     SELECT 1 FROM match_lineups l
     WHERE l.match_id = m.id AND l.player_side = 'united' AND l.started = 0 AND l.bench = 0
@@ -2290,7 +2291,7 @@ export function dataGapCounts(): { gap: string; count: number }[] {
          CASE
            WHEN m.gf > 0 AND m.events_complete = 0 THEN 'United goalscorers'
            WHEN m.ga > 0 AND NOT ${OPP_GOALS_EXISTS} THEN 'opposition goals'
-           WHEN m.has_lineup = 0 THEN 'lineup'
+           WHEN NOT ${COMPLETE_XI} THEN 'lineup'
            WHEN m.attendance IS NULL THEN 'attendance'
            ELSE 'source note'
          END gap,
@@ -2301,7 +2302,7 @@ export function dataGapCounts(): { gap: string; count: number }[] {
          AND (
            (m.gf > 0 AND m.events_complete = 0)
            OR (m.ga > 0 AND NOT ${OPP_GOALS_EXISTS})
-           OR m.has_lineup = 0
+           OR NOT ${COMPLETE_XI}
            OR m.attendance IS NULL
          )
        GROUP BY 1`,
@@ -2331,7 +2332,7 @@ export function dataGaps(limit = 12): {
               CASE
                 WHEN m.gf > 0 AND m.events_complete = 0 THEN 'United goalscorers'
                 WHEN m.ga > 0 AND NOT ${OPP_GOALS_EXISTS} THEN 'opposition goals'
-                WHEN m.has_lineup = 0 THEN 'lineup'
+                WHEN NOT ${COMPLETE_XI} THEN 'lineup'
                 WHEN m.attendance IS NULL THEN 'attendance'
                 ELSE 'source note'
               END gap
@@ -2341,7 +2342,7 @@ export function dataGaps(limit = 12): {
          AND (
            (m.gf > 0 AND m.events_complete = 0)
            OR (m.ga > 0 AND NOT ${OPP_GOALS_EXISTS})
-           OR m.has_lineup = 0
+           OR NOT ${COMPLETE_XI}
            OR m.attendance IS NULL
          )
        ORDER BY
@@ -2365,7 +2366,7 @@ export function dataGapsSample(perType = 12): ReturnType<typeof dataGaps> {
                 CASE
                   WHEN m.gf > 0 AND m.events_complete = 0 THEN 'United goalscorers'
                   WHEN m.ga > 0 AND NOT ${OPP_GOALS_EXISTS} THEN 'opposition goals'
-                  WHEN m.has_lineup = 0 THEN 'lineup'
+                  WHEN NOT ${COMPLETE_XI} THEN 'lineup'
                   WHEN m.attendance IS NULL THEN 'attendance'
                   ELSE 'source note'
                 END gap,
@@ -2373,7 +2374,7 @@ export function dataGapsSample(perType = 12): ReturnType<typeof dataGaps> {
                   PARTITION BY CASE
                     WHEN m.gf > 0 AND m.events_complete = 0 THEN 'United goalscorers'
                     WHEN m.ga > 0 AND NOT ${OPP_GOALS_EXISTS} THEN 'opposition goals'
-                    WHEN m.has_lineup = 0 THEN 'lineup'
+                    WHEN NOT ${COMPLETE_XI} THEN 'lineup'
                     WHEN m.attendance IS NULL THEN 'attendance'
                     ELSE 'source note'
                   END
@@ -2391,7 +2392,7 @@ export function dataGapsSample(perType = 12): ReturnType<typeof dataGaps> {
            AND (
              (m.gf > 0 AND m.events_complete = 0)
              OR (m.ga > 0 AND NOT ${OPP_GOALS_EXISTS})
-             OR m.has_lineup = 0
+             OR NOT ${COMPLETE_XI}
              OR m.attendance IS NULL
            )
        )

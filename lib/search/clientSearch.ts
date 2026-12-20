@@ -1,3 +1,4 @@
+import { recordAnswers } from "./recordAnswers";
 import { fold, trigrams } from "./fold";
 import { matchQuestionPagesLite } from "./questionPatterns";
 import { typeaheadTotal } from "./typeaheadTotal";
@@ -85,28 +86,29 @@ export function runClientSearch(q: string, index: SearchIndex, limit = 12): Sear
     return { shaped: [], questions: [], entities: [], total: 0, displayTotal: 0 };
   }
 
+  const shaped = recordAnswers(q, index);
   const operator = parseOperator(q);
   if (operator) {
     const questions = matchQuestionPagesLite(operator.rest);
     const kind = operator.op === "vs" ? "opponent" : operator.op;
     const { entities, total } = rankedEntities(operator.rest, index, { kind, limit });
     return {
-      shaped: [],
+      shaped,
       questions,
       entities,
       total,
-      displayTotal: typeaheadTotal([], questions, entities, total),
+      displayTotal: typeaheadTotal(shaped, questions, entities, total),
     };
   }
 
   const questions = matchQuestionPagesLite(q);
   const { entities, total } = rankedEntities(q, index, { limit });
   return {
-    shaped: [],
+    shaped,
     questions,
     entities,
     total,
-    displayTotal: typeaheadTotal([], questions, entities, total),
+    displayTotal: typeaheadTotal(shaped, questions, entities, total),
   };
 }
 
@@ -154,5 +156,5 @@ export function searchPageClient(
       entities: rankedEntities(q, index, { kind: count.kind, limit: perGroup }).entities,
     }))
     .filter((group) => group.entities.length > 0);
-  return { shaped: [], questions, groups, counts, total, page: 1, pages: 1 };
+  return { shaped: recordAnswers(q, index), questions, groups, counts, total, page: 1, pages: 1 };
 }
