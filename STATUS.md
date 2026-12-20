@@ -203,7 +203,8 @@ Re-read 2026-12-20 across Google Search Console, Umami, and Cloudflare (read-onl
 | Lighthouse on production | 2026-11-27 | All 36 runs scored 97–100, CLS about 0. The homepage, a live route, responds in 0.6–2.1 s against 51–83 ms for prerendered pages. |
 
 Earlier November rows remain in `docs/PERF.md` and the migration plan
-(#85, merged 2026-12-09).
+(#85, merged 2026-12-09). Full breakdown:
+[`docs/SEARCH-AND-ANALYTICS-REPORT-2026-12-20.md`](docs/SEARCH-AND-ANALYTICS-REPORT-2026-12-20.md).
 
 ---
 
