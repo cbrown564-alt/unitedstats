@@ -191,17 +191,18 @@ not a shipped social-card redesign.
 
 ## Evidence on hand
 
-No read later than 27 November is recorded.
+Re-read 2026-12-20 across Google Search Console, Umami, and Cloudflare (read-only).
 
 | Source | Read | Finding |
 |---|---|---|
-| Umami, 29 Sep – 10 Nov | 2026-11-10 | About 280 human-ish visitors after removing a bot-like China/Singapore cluster; almost no return visits; search about 95% of referrals; `/stories` had 7 visitors; no story, share or related-content events |
-| Search Console | 2026-11-10 | 1.97k pages indexed, 12.7k not; 224 clicks in about three months; sitemap resubmitted that day with 1,475 URLs |
-| Search Console | 2026-11-27 | Indexed pages fell to 1.27k; impressions dominated by the robots-disallowed `/matches?competition=champions-league` URL; no site-side fault found |
-| Cloudflare, 14–27 Nov | 2026-11-27 | 6 uncaught exceptions in 35.7k invocations, on cutover-era versions; 0 asset 5xx; 16.4k asset 4xx and 15.5k asset requests under a `localhost` hostname, both unexplained |
-| Lighthouse on production | 2026-11-27 | All 36 runs scored 97–100, CLS about 0. The homepage, a live route, responds in 0.6–2.1 s against 51–83 ms for prerendered pages |
+| Umami, 30d & 90d | 2026-12-20 | **30d:** 983 visitors, 1.52k visits, 1.64k views (87% bounce, 23s); 55% China/Seychelles/Singapore bot-like cluster. Direct 91%, organic search 8% (76: google 53, bing 15, duckduckgo 6), utdforum 5, chatgpt 2. **90d:** 3.68k visitors, 5.28k visits, 5.61k views (56% Seychelles/China/Singapore). `/explore` 18, `/stories` 15 (+1 chapter), `/notebook` 1, `/your-united` 1, `/compare` 0. Events (90d, 1.73k): `record_view` 1.71k (99%), `search_empty` 11, `search_selection` 8, `related_content_click` 1, `story_start` 1, `night_click` 1. |
+| Search Console (perf) | 2026-12-20 | **3m (19 Sep – 18 Dec):** 124 clicks, 43.0k impr, 0.3% CTR, pos 10.1. **28d (21 Nov – 18 Dec):** 23 clicks, 16.5k impr, 0.1% CTR, pos 11.6. `/matches?competition=champions-league` still dominates impressions (27,959 / 65% of 3m; 12,232 / 74% of 28d, 0 clicks). Step 2 dirs (3m): `/player/*` 18 clicks / 3.74k impr, `/opponent/*` 8 / 1.3k, `/seasons/*` 7 / 1.76k. |
+| Search Console (index) | 2026-12-20 | Indexed pages fell again: 1.97k (Nov 10) → 1.27k (Nov 27) → **893** (Dec 14); **12.5k** not indexed (8,104 `noindex`, 1,523 crawled-not-indexed, 1,491 robots-blocked, 505 discovered-not-indexed, 429 404s). `utdred.com/sitemap.xml` last read 17 Dec (1,475 URLs, Success); legacy `www.utdred.com/sitemap.xml` (7,790 URLs, 10 Jul) is still listed. |
+| Cloudflare Worker (30d) | 2026-12-20 | 77.7k invocations (53.7k fetch, 6.71k cron), 0.0% exception/5xx rate. Req duration P99 1.69 s; CPU P50 10 ms / P90 245 ms / P99 524 ms; wall P50 182 ms / P90 1.39 s / P99 3.25 s; startup P50 375 ms (25.19k cold starts). One logged 500 on 2026-12-18 (`GET /index.html`: `record snapshot not installed at look`). |
+| Cloudflare Zone & Logs | 2026-12-20 | 447.2k requests (20 Nov – 20 Dec), 79.92% cache hit, 0 5xx. **0 `localhost`-hostname requests** in both Worker Observability (7d) and Zone Analytics (30d). 37.23k 404s (99.70% edge-cached) are automated scanner probes (`/.env*`, `/.git/*`, `/wp-*`, `/client_secret.json`, `/null`), led by Belgium GCP IPs; only a tiny tail (3–5 hits/wk) hits stale `/_astro/*.js.map` or legacy `/_next/*`. |
+| Lighthouse on production | 2026-11-27 | All 36 runs scored 97–100, CLS about 0. The homepage, a live route, responds in 0.6–2.1 s against 51–83 ms for prerendered pages. |
 
-The 27 November rows are written up in `docs/PERF.md` and the migration plan
+Earlier November rows remain in `docs/PERF.md` and the migration plan
 (#85, merged 2026-12-09).
 
 ---
@@ -241,11 +242,12 @@ reviewed since.
 
 In the order the evidence suggests.
 
-1. **Re-read Search Console and Umami, then decide on match pages.** Indexed
-   pages fell after the player, opponent and season pages became indexable, and
-   the cause is not established. Step 3 of `docs/INDEXABLE-RECORDS-SCOPE.md`
-   (all ~6,000 match pages) is gated on whether step 2 moved search entries.
-   Both dashboards need the maintainer's sign-in.
+1. ~~**Re-read Search Console and Umami, then decide on match pages.**~~ Re-read
+   2026-12-20 (see *Evidence on hand*). **Decision: hold Step 3** (all ~6,000
+   match pages) in `docs/INDEXABLE-RECORDS-SCOPE.md` — indexed pages fell again
+   (1.97k → 1.27k → 893), 1,523 are crawled-not-indexed, and 28-day clicks are
+   23 total. Clean up the legacy `www.utdred.com/sitemap.xml` entry, 429 404s,
+   and robots-blocked `/matches?competition=champions-league` first.
 2. **Pre-launch fixes for a wider community launch.** The maintainer sequenced
    these after the migration: rewrite the remaining machine-sounding copy in a
    human voice, and harden search against accents, nicknames and misspellings.
@@ -254,8 +256,11 @@ In the order the evidence suggests.
 3. **Collect the Phase 9 validation evidence.** Ask representative fans to use
    the production night-to-thread loop without prompting and record what they
    do. Smoke checks do not validate the product sequence.
-4. **Explain the Cloudflare asset anomalies.** 16.4k asset 4xx and 15.5k
-   `localhost`-hostname asset requests in two weeks.
+4. ~~**Explain the Cloudflare asset anomalies.**~~ Explained 2026-12-20:
+   `localhost`-hostname requests are now **0** in both Worker Observability
+   (7d) and Zone Analytics (30d). The 404 volume (37.23k in 30d, 99.70%
+   edge-cached) is automated vulnerability/secret scanner traffic, not broken
+   site assets.
 5. **Decide whether the live-route response time matters.** The homepage takes
    about a second to respond where prerendered pages take under 100 ms.
 6. **Retry and review player-media caching**, as above.
@@ -271,6 +276,7 @@ In the order the evidence suggests.
 ### Minor known backlog
 
 - Strict player-media coverage is not part of CI.
+- One logged Worker 500 on 2026-12-18 (`GET /index.html` threw `Error: record snapshot not installed at look` in `dbReplay`).
 - Pre-war own-goal scorers without identities still render as `Unknown`.
 - The home defeat to Bournemouth (0–3, 25 October 2026) has a lineup but no
   goal events (*measured 2026-12-09*).
