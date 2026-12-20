@@ -1261,6 +1261,7 @@ function FortressModule({ variant }: ModuleProps) {
       title: `${fmtDate(g.date)} — ${outcome} v ${g.opponent_name}${note}`,
     };
   });
+  const verified = leadHeld.games.slice(leadHeld.games.length - unbeatenSince.run);
   const fortressVisual = (
     <div className="space-y-4">
       <ThreadBeatRow
@@ -1314,7 +1315,7 @@ function FortressModule({ variant }: ModuleProps) {
   return (
     <Module
       slug="fortress"
-      evidence={{ href: "/matches?venue=H", label: "Every home match →" }}
+      evidence={{ href: "/questions/fortress#verified-leads", label: "Inspect the verified games →", count: verified.length }}
       variant={variant}
       visual={fortressVisual}
       visualLabel="Fortress OT"
@@ -1326,6 +1327,21 @@ function FortressModule({ variant }: ModuleProps) {
       slice="Old Trafford home league games where United led at half-time, the half-time score reconstructed from minute-stamped goal events. Restricted to matches whose goals all carry a minute, so it is the verifiable part of the record rather than a single continuous run."
       coverage={`Half-time scores only reconstruct where every goal has a recorded minute, so these ${fmtNum(leadHeld.games.length)} games are a sample, not a sequence.`}
     >
+      <section id="verified-leads" className="scroll-mt-24">
+        <h3 className="mb-2 font-semibold">{fmtNum(verified.length)} verified half-time leads since the last defeat</h3>
+        <p className="mb-3 text-sm text-ink-dim">Home league games at Old Trafford with full goal timings. Open a decade to inspect each score.</p>
+        {Array.from(new Set(verified.map(g => g.date.slice(0, 3)))).reverse().map(prefix => {
+          const games = verified.filter(g => g.date.startsWith(prefix));
+          return <details key={prefix} className="border-t border-line">
+            <summary className="cursor-pointer py-3">{prefix}0s · {games.length} games</summary>
+            <ul>{games.map(g => <li key={g.id}>
+              <Link className="block py-3 text-sm hover:underline" href={`/record?kind=match&id=${g.id}`}>
+                {fmtDate(g.date)} · {g.opponent_name} · HT {g.htf}–{g.hta} · FT {g.gf}–{g.ga}
+              </Link>
+            </li>)}</ul>
+          </details>;
+        })}
+      </section>
       {closeCalls.length > 0 && (
         <div>
           <h3 className="mb-2 text-sm font-medium text-ink-dim">The nights the lead nearly went — surrendered, not lost</h3>

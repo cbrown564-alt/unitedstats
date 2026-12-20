@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { assistSeason } from "@/lib/assistCoverage";
 import { TrophyIcon } from "@/components/CampaignIcons";
 import { Column, DataTable, type SortDirection } from "./DataTable";
 import { fmtNum, fmtSeasonShort } from "@/lib/format";
@@ -79,7 +80,7 @@ function attackingSubline(s: SeasonSplit, sortKey: AttackingSortKey): string {
   if (sortKey !== "goals" && s.goals) parts.push(`${fmtNum(s.goals)} gls`);
   if (sortKey !== "assists" && s.assists) parts.push(`${fmtNum(s.assists)} ast`);
   const ga = s.goals + s.assists;
-  if (sortKey !== "ga" && ga) parts.push(`${fmtNum(ga)} G+A`);
+  if (assistSeason(s) && sortKey !== "ga" && ga) parts.push(`${fmtNum(ga)} G+A`);
   return parts.length > 0 ? parts.join(" · ") : "—";
 }
 
@@ -150,6 +151,10 @@ function SeasonMobileSort({
 
 function compareAttacking(a: SeasonSplit, b: SeasonSplit, key: AttackingSortKey, dir: SortDirection): number {
   const n = (x: number, y: number) => (dir === "asc" ? x - y : y - x);
+  if (key === "ga" || key === "assists") {
+    if (assistSeason(a) !== assistSeason(b)) return assistSeason(a) ? -1 : 1;
+    if (!assistSeason(a)) return a.season.localeCompare(b.season);
+  }
   const ga = (s: SeasonSplit) => s.goals + s.assists;
   const primary =
     key === "season" ? (dir === "asc" ? a.season.localeCompare(b.season) : b.season.localeCompare(a.season))
@@ -577,7 +582,7 @@ export function PlayerSeasonTable(props: PlayerSeasonTableProps) {
       sortKey: "assists",
       sortDefaultDirection: ATTACKING_SORT_DEFAULTS.assists,
       className: "player-season-stat-col",
-      render: (s) => (
+      render: (s) => !assistSeason(s) ? "—" : (
         <StatMicroBar
           value={s.assists}
           max={maxAssists}
@@ -585,7 +590,7 @@ export function PlayerSeasonTable(props: PlayerSeasonTableProps) {
           barColor="var(--color-gold)"
         />
       ),
-      cardRender: (s) => fmtFigure(s.assists),
+      cardRender: (s) => assistSeason(s) ? fmtFigure(s.assists) : "—",
     },
     {
       label: "G+A",
@@ -594,8 +599,8 @@ export function PlayerSeasonTable(props: PlayerSeasonTableProps) {
       sortKey: "ga",
       sortDefaultDirection: ATTACKING_SORT_DEFAULTS.ga,
       sortLabel: "goals plus assists",
-      render: (s) => (s.goals + s.assists > 0 ? fmtNum(s.goals + s.assists) : "—"),
-      cardRender: (s) => fmtFigure(s.goals + s.assists),
+      render: (s) => (assistSeason(s) && s.goals + s.assists > 0 ? fmtNum(s.goals + s.assists) : "—"),
+      cardRender: (s) => assistSeason(s) ? fmtFigure(s.goals + s.assists) : "—",
     },
   ];
 

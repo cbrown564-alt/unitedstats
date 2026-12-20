@@ -1,3 +1,4 @@
+import { fixtureLinks } from "@/lib/fixtureLinks";
 import { RecordNext } from "@/components/record/RecordNext";
 import Link from "next/link";
 import { matchHref, opponentHref, playerHref, seasonHref } from "@/lib/publishedHref";
@@ -649,7 +650,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
           { id: "sources", label: "Sources", content: sourcesPanel },
         ]}
         />
-      <RecordNext kind="match" id={id} />
+      <RecordNext kind="match" id={id} links={fixtureLinks(m, events)} />
     </div>
     </MatchCorrectionProvider>
   );

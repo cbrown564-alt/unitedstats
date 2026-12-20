@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { assistSeason } from "@/lib/assistCoverage";
 import { trackProductEvent } from "@/lib/analytics";
 import { PlayerPortrait } from "@/components/PlayerPortrait";
 import { ShareCite } from "@/components/ShareCite";
@@ -15,6 +16,7 @@ import { fmtDateLong, fmtNum, homeAwayLabel } from "@/lib/format";
 type Kind = "match" | "player" | "opponent";
 type MatchRecord = {
   match: MatchRow;
+  continuations?: import("@/lib/recordStories").RecordStory[];
   events: EventRow[];
   lineup: LineupRow[];
   elo: { elo_pre: number; elo_post: number; opp_elo_pre: number; expected: number } | null;
@@ -132,7 +134,7 @@ function MatchRecordView({ data }: { data: MatchRecord }) {
         ) : <p className="text-sm text-ink-dim">No event detail is recorded for this match. The result itself remains in the complete fixture record.</p>}
       </section>
 
-      <RecordNext kind="match" id={match.id} season={match.season} />
+      <RecordNext kind="match" id={match.id} season={match.season} links={data.continuations} />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <section className="rounded-lg border border-line bg-pitch/40 p-5">
@@ -162,12 +164,12 @@ function PlayerRecordView({ data }: { data: PlayerRecord }) {
   return <RecordFrame title={player.name} eyebrow="Player record">
     <div className="flex flex-wrap items-center gap-5"><PlayerPortrait name={player.name} src={player.player_thumb_url ?? player.player_image_url} size="lg" priority /><div className="space-y-3"><p className="capitalize text-ink-dim">{player.position_label} · {player.career ?? `${player.first_year ?? ""}–${player.last_year ?? ""}`}</p><ShareCite path={recordHref("player", player.player_id)} title={`${player.name} — United record`} />{player.player_image_page_url && <a href={player.player_image_page_url} className="block text-xs text-ink-dim underline">Portrait source · {player.player_image_license}</a>}</div></div>
     <Link href={`/matches?player=${encodeURIComponent(player.player_id)}`} className="inline-flex min-h-11 items-center rounded border border-line px-4 text-devil-bright hover:bg-panel">Explore recorded appearances →</Link>
-    <div className="grid grid-cols-3 gap-4 rounded-lg border border-line bg-panel p-5"><Fact label="Appearances" value={fmtNum(player.apps)} /><Fact label="Goals" value={fmtNum(player.goals)} /><Fact label="Assists*" value={fmtNum(player.assists)} /></div>
+    <div className="grid grid-cols-3 gap-4 rounded-lg border border-line bg-panel p-5"><Fact label="Appearances" value={fmtNum(player.apps)} /><Fact label="Goals" value={fmtNum(player.goals)} /><Fact label="Assists*" value={seasons.length && seasons.every(assistSeason) ? fmtNum(player.assists) : "—"} /></div>
     <div className="grid gap-4 rounded-lg border border-line p-4 sm:grid-cols-2">{player.first_date && <Fact label="First recorded appearance" value={<Link className="text-devil-bright" href={`/matches?player=${encodeURIComponent(player.player_id)}&sort=date-asc`}>{fmtDateLong(player.first_date)} →</Link>} />}{scoringSeasons.length > 0 && <Fact label="Most goals in a recorded season" value={<span>{highestGoals} · {scoringSeasons.map(season => season.season).join(", ")}</span>} />}</div>
     <RecordNext kind="player" id={player.player_id} />
-    <p className="text-sm text-ink-dim">* Assists combine recorded and curated coverage and may be incomplete. Career totals can include verified player records beyond the match sheets. Season detail below reflects available lineup, scorer, and assist coverage.</p>
+    <p className="text-sm text-ink-dim">* Assists are unavailable before 1987–88. Later figures combine recorded and curated coverage and may be incomplete. Career totals can include verified player records beyond the match sheets. Season detail below reflects available lineup, scorer, and assist coverage.</p>
     {player.record_source_url && <p className="text-sm"><a href={player.record_source_url} target="_blank" rel="noreferrer" className="text-devil-bright hover:underline">Source for career totals</a></p>}
-    <section className="overflow-x-auto rounded-lg border border-line bg-pitch/40 p-5"><h2 className="mb-3 text-lg font-semibold">Recorded seasons</h2>{seasons.length ? <table className="w-full text-left text-sm"><thead className="text-ink-faint"><tr><th className="pb-2">Season</th><th className="pb-2 text-right">Apps</th><th className="pb-2 text-right">Goals</th><th className="pb-2 text-right">Assists</th></tr></thead><tbody>{seasons.map((season) => <tr key={season.season} className="border-t border-line"><td className="py-2"><Link href={`/matches?player=${encodeURIComponent(player.player_id)}&season=${season.season}`} className="text-devil-bright hover:underline">{season.season}</Link></td><td className="stat-num text-right">{season.apps}</td><td className="stat-num text-right">{season.goals}</td><td className="stat-num text-right">{season.assists}</td></tr>)}</tbody></table> : <p className="text-ink-dim">No season breakdown is recorded.</p>}</section>
+    <section className="overflow-x-auto rounded-lg border border-line bg-pitch/40 p-5"><h2 className="mb-3 text-lg font-semibold">Recorded seasons</h2>{seasons.length ? <table className="w-full text-left text-sm"><thead className="text-ink-faint"><tr><th className="pb-2">Season</th><th className="pb-2 text-right">Apps</th><th className="pb-2 text-right">Goals</th><th className="pb-2 text-right">Assists</th></tr></thead><tbody>{seasons.map((season) => <tr key={season.season} className="border-t border-line"><td className="py-2"><Link href={`/matches?player=${encodeURIComponent(player.player_id)}&season=${season.season}`} className="text-devil-bright hover:underline">{season.season}</Link></td><td className="stat-num text-right">{season.apps}</td><td className="stat-num text-right">{season.goals}</td><td className="stat-num text-right">{assistSeason(season) ? season.assists : "—"}</td></tr>)}</tbody></table> : <p className="text-ink-dim">No season breakdown is recorded.</p>}</section>
     <p className="text-xs text-ink-faint">Stable player ID: <span className="stat-num">{player.player_id}</span> · <Link href="/data" className="text-devil-bright hover:underline">Download the complete dataset</Link></p>
   </RecordFrame>;
 }

@@ -1,6 +1,7 @@
 import { sampleStaticIds } from "@/lib/static-build";
 import { RecordNext } from "@/components/record/RecordNext";
 import Link from "next/link";
+import { assistSeason } from "@/lib/assistCoverage";
 import { matchHref, seasonHref } from "@/lib/publishedHref";
 import type { Metadata } from "@/src/rt/metadata";
 import { Suspense } from "react";
@@ -143,8 +144,8 @@ export default async function PlayerPage({
   const jsonLd = playerJsonLd(p);
   const seasonChartFootnotes = playerSeasonChartFootnotes(bySeason.map((s) => s.season));
   const goalPeakSeasons = peakGoalSeasons(bySeason);
-  const assistPeakSeasons = peakAssistSeasons(bySeason);
-  const gaPeakSeason = peakGaSeason(bySeason);
+  const assistPeakSeasons = peakAssistSeasons(bySeason.filter(assistSeason));
+  const gaPeakSeason = peakGaSeason(bySeason.filter(assistSeason));
   const cleanSheetPeakSeasons = seasonsWithDefense ? peakCleanSheetSeasons(seasonsWithDefense) : [];
   const fewestConceded = seasonsWithDefense ? fewestConcededSeason(seasonsWithDefense) : null;
   const peakDefensiveSeason = cleanSheetPeakSeasons[0]
@@ -333,8 +334,8 @@ export default async function PlayerPage({
                           : bySeason.map((s) => ({
                               label: fmtSeasonShort(s.season),
                               goals: s.goals,
-                              assists: s.assists,
-                              valueLabel: `${fmtNum(s.goals)} goals · ${fmtNum(s.assists)} assists`,
+                              assists: assistSeason(s) ? s.assists : undefined,
+                              valueLabel: `${fmtNum(s.goals)} goals · ${assistSeason(s) ? fmtNum(s.assists) + " assists" : "assists unavailable"}`,
                               meta: s.season,
                               href: seasonHref(s.season),
                             }))

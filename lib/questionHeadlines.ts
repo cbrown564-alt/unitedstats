@@ -114,7 +114,7 @@ export function questionHeadlines(): Record<string, QuestionHeadline> {
     },
     fortress: {
       stat: fmtNum(fortressRun),
-      gloss: `home games led at half-time, unbeaten since ${fortressSince}`,
+      gloss: `verified home league leads at half-time, unbeaten since ${fortressSince}`,
       tone: "win",
     },
     "cup-specialists": {

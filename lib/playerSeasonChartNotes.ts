@@ -2,7 +2,7 @@ import { getDb } from "@/lib/db";
 import { fmtSeasonShort } from "@/lib/format";
 
 /** First season of the curated assists lane; before it, assists are unrecorded. */
-const ASSISTS_RECORDED_FROM = "1987-88";
+import { ASSISTS_RECORDED_FROM } from "./assistCoverage";
 
 const GOAL_COVERAGE_THRESHOLD = 0.99;
 

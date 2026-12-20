@@ -110,3 +110,8 @@ console.log(
     `${EXPECTED_STATIC.filter((r) => !(r in live)).length} static pages, ` +
     `${EXPECTED_SSG.length} SSG routes, ${paths.size} pages, ${count} prerendered outputs.`,
 );
+
+// The GitHub Ubuntu image includes Chrome. Local static-only checks stay lightweight.
+if (process.env.GITHUB_ACTIONS === "true" && buildProfile() === "full" && existsSync("/usr/bin/google-chrome")) {
+  await import("./check-archive-browser.mjs");
+}

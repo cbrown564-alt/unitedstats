@@ -165,7 +165,7 @@ export function compareRailFigure(c: Comparison): { stat: string; tone: CompareR
 }
 
 /** First season of the curated assists lane; before it, assists are unrecorded. */
-const ASSISTS_COVERED_FROM = "1987-88";
+import { ASSISTS_RECORDED_FROM as ASSISTS_COVERED_FROM } from "./assistCoverage";
 
 /** A player's career is "assist-covered" when most of their matches fall in
  *  seasons from the curated lane onward — so an assist total is a fair figure,
