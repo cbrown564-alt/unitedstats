@@ -1,95 +1,121 @@
 # Status
 
-## September 2026 UX review implementation
+Living project status for Red Thread (repo: **unitedstats**). Updated 2026-12-09
+against master `a243745`. This document records the state visible in the code,
+data, workflows and production. Product
+principles and surface decisions remain in `PRODUCT.md` and `CONTEXT.md`; small
+defects and polish belong in `BACKLOG.md`.
 
-Implemented locally in the existing working tree, preserving the prior static-export work. Search uses stable entity IDs and clears on navigation/reset. Trophy accounting excludes the 2000 group win and includes sourced shared Shields (Ferguson 38, Busby 13). Comparisons show individual measures without an overall metric score. Shared records now carry context, linked players, portraits, sharing, recovery and relevant onward links. Discover includes stories; stories retain an exit. The homepage offers lookup and a chosen night immediately, bounded era choices and an optional corrected film. Archive summaries collapse, timelines have chronological reading, and secondary text contrast is improved.
-
-Verified: 293 tests; lint (0 errors, 15 existing warnings); knip; canonical validation (0 errors, 37 existing coverage warnings); full export/build and size budgets (380.2 MB export). Desktop/mobile browser checks cover the core lookup-to-story loop. Custom events emit in local debug mode; Vercel reporting requires Pro/Enterprise. Speed Insights is installed. No billing change or deployment was made. Representative-fan validation and field-performance evidence remain pending.
-
-The July status below is historical where superseded. Product behavior is owned by `PRODUCT.md`; execution details are in `docs/POST-LAUNCH-IMPLEMENTATION-PLAN.md`.
-
-
-Living project status for Red Thread (repo: **unitedstats**). Updated 2026-07-14.
-This document records the state visible in the current codebase and recent
-history. Product principles and surface decisions remain in `PRODUCT.md` and
-`CONTEXT.md`; small defects and polish belong in `BACKLOG.md`.
+Figures marked *measured 2026-12-09* were re-run for this update. Anything else
+carries the date it was last checked.
 
 ---
 
 ## At a glance
 
-Red Thread is a working, data-backed Manchester United archive rather than a
-prototype. The repository currently ships the match record, entity and archive
-pages, public API and flat exports, five standalone editorial stories, the
-rediscovery system, and a rendered 90-second Remotion film. The recent work has
-shifted from inventing more product surfaces to packaging and presenting the
-record: the Stories collection grew from three chapters to five, its index was
-rebuilt as an editorial thread, and the film now carries those same ideas in a
-data-generated master.
+Red Thread is a working, data-backed Manchester United archive, live at
+`https://utdred.com`. It ships the match record, entity and archive pages, a
+public API and flat exports, five editorial stories, the rediscovery system and
+a rendered 90-second film.
 
-The homepage now opens with a silent, one-pass 20-second Best/Ronaldo excerpt,
-then moves directly into the served match-night. This order is settled: it gives
-the product a broad, low-demand invitation before choosing one specific game.
-The repository-controlled post-launch product pass is implemented. Match pages
-now bridge a served night to its meaning and evidence, recommendations explain
-why a match belongs, calendar routes always resolve honestly, Discover and
-Compare expose authored choices only, the primary navigation is reduced to five
-destinations, and player detail has a proved phone composition. The full build
-is live at `https://utdred.com` and has passed production smoke and interaction
-checks. Representative fan feedback remains the Phase 9 validation gate.
+Since the last full status (July) three things changed underneath the product:
 
-The other active repository work is player-media coverage. The exhaustive roster
-ledger is present and merged locally: eight research batches, media
-merging/checking tools, manifest changes, and new cached portraits are now in
-the current codebase. The remaining work is a slower Wikimedia cache retry and
-portrait-quality review, so it is tracked below as **in progress**.
+- **Hosting moved from Vercel to Cloudflare** (2026-10-07).
+- **The framework moved from Next.js to Astro 7, with EmDash 1.5 as the
+  editorial CMS** (cutover 2026-11-14; Next removed 2026-11-27). Editorial copy,
+  curated nights and one story's stations are now edited in an admin, not in
+  TypeScript.
+- **Every player, opponent, season and manager page is prerendered and
+  indexable again** (2026-11-10). Most match pages are not; see "Open now".
 
-The scheduled results workflow no longer calls the removed
-`generate:history-digests` command.
+The migration is complete and production runs without attention: the weekly
+data release and the nightly content snapshot both deploy by themselves. No
+product work has landed since 27 November.
+
+What has not changed is the audience picture. In the six weeks to 10 November
+about 280 plausibly human visitors arrived, almost none returned, about 95% of
+referrals came from search, and the stories were effectively unseen.
+Representative-fan validation of the night-to-thread loop is still outstanding.
 
 ---
 
 ## Shipped product
 
-### Record, data, and operations
+### Record and data
 
-- **6,028 matches across 126 seasons (1886–present)**, with **6,022** validated
-  United starting XIs; six matches remain without a validated XI.
-- Canonical JSON compiles to a read-only SQLite application database, with Elo
-  and other aggregates prepared at build time.
-- **984-player career register**, **1,967 transfers**, recorded match events,
-  managers, opponents, league tables, stadiums, media attribution, and source
-  provenance.
+*Measured 2026-12-09 from a fresh `npm run build:db` and `npm run validate`.*
+
+- **6,048 matches across 127 seasons** (1886-10-30 to 2026-12-05), with
+  **6,042** carrying a United lineup; six matches have none. 19,794 recorded
+  match events.
+- **984-player career register**, 1,133 entries in `players.json` and
+  **1,967 transfers**, plus managers, opponents, league tables, stadiums, media
+  attribution and source provenance.
+- Canonical JSON compiles to a read-only SQLite database at build time, with
+  Elo and other aggregates prepared in the same step. SQLite is not a
+  production runtime.
 - Public read-only API under `/api/v1/*`, CSV/JSON exports under `/dataset/*`,
-  a human-facing coverage ledger at `/data`, and `/llms.txt` for machine readers.
+  a coverage ledger at `/data`, and `/llms.txt` for machine readers.
 - Structured corrections and feedback flows at `/corrections` and `/feedback`.
-- Scheduled result ingest from openfootball, enrichment, validation, database
-  rebuild, export, optional Vercel Blob upload, and path revalidation.
+
+### Platform, publishing and operations
+
+- **One Cloudflare Worker** serves `utdred.com`: prerendered pages, JSON
+  exports and media as static assets, plus the EmDash admin, four live routes
+  and redirects. D1 holds CMS content, R2 holds CMS uploads, KV holds admin
+  sessions. `docs/ARCHITECTURE.md` owns the detail.
+- **Hybrid rendering.** `/`, `/explore`, `/stories` and `/compare` are
+  server-rendered from D1, so a publish shows at once. Everything else is
+  prerendered and changes on deploy.
+- **EmDash owns editorial content only**: page copy, curated nights, the stories
+  shelf, question metadata, curated debates and cuts, transfer one-liners, and
+  the ten stations of *A thread of nights*. Facts stay in `data/canonical/`.
+  The `record-guard` plugin rejects content that names a record the data does
+  not hold.
+- **Deploys.** `.github/workflows/deploy.yml` is the only path to production.
+  It runs on every push to master, including documentation-only merges.
+  Cloudflare Workers Builds is disabled and must stay disabled: it once
+  overwrote the CMS Worker with a static build.
+- **Data release.** `enrich-results.yml` is scheduled for Mondays at 18:00 UTC
+  (GitHub often starts it hours late): fetch
+  results (openfootball, with a Wikipedia fallback for overdue league
+  fixtures), enrich, validate, rebuild, commit and deploy.
+  `npm run check:overdue` fails that run if a fixture is more than two days
+  past with no result. `update-results.yml` is manual, for urgent corrections.
+- **Content snapshot.** A publish in the admin triggers
+  `publish-editorial.yml`, which snapshots production D1 to git and deploys. A
+  nightly run catches a missed event and commits nothing when D1 and the seed
+  agree.
+- **Schema changes are manual.** CI does not apply the CMS schema to
+  production. A change needs `scripts/emdash/apply-schema.mts` run by the
+  maintainer with an admin token; until then publishes fail at the snapshot by
+  design.
+- **Measurement.** Umami pageviews and a small set of product events. Vercel
+  analytics are gone.
 
 ### Live surfaces
 
 | Surface | Current state |
 |---|---|
-| `/` | Silent 20-second Best/Ronaldo opening thread, followed by `TonightHero`, record skyline, search, and rediscovery entry points |
-| `/matches` and `/match/[id]` | Filterable archive; match detail adds reviewed or bounded computed meaning before flow, lineups, receipts, and mobile tabs, while ordinary matches remain plain receipts |
-| `/players` and `/player/[id]` | Career register and leaders; phone detail uses the identity-band plate and appearance-based Career endpoints, with goals/assists and partnerships where covered |
-| `/seasons/[season]`, `/manager/[id]`, `/opponent/[id]` | Entity histories with reason-first related-night rediscovery rails |
-| `/explore` | Reduced Discover doorway: authored questions and curated debates only |
+| `/` | Silent 20-second Best/Ronaldo opening thread, then `TonightHero`, record skyline, search and rediscovery entry points. Live route |
+| `/matches`, `/match/[id]` and `/record` | Filterable archive. A selected set of matches is prerendered with reviewed or bounded computed meaning before flow, lineups and receipts. Every other match opens in the `noindex` client reader at `/record` |
+| `/players` and `/player/[id]` | Career register and leaders; every player page is prerendered and indexable |
+| `/seasons/[season]`, `/manager/[id]`, `/opponent/[id]` | Entity histories with reason-first related-night rails; all prerendered and indexable |
+| `/explore` | Discover doorway: authored questions and curated debates only. Live route |
 | `/questions/[slug]` | Four promoted myths plus retained routable archive questions; archived material is not promoted |
-| `/compare` | Curated debates only in the promoted UI; existing valid arbitrary pair URLs remain readable and unlisted for compatibility |
-| `/analytics` | Elo history, reliability, and Monte Carlo season replay |
+| `/compare` | Curated debates only in the promoted UI; valid arbitrary pair URLs remain readable and unlisted. Live route |
+| `/analytics` | Elo history, reliability and Monte Carlo season replay |
 | `/transfers` | Season ledger and featured record deals |
-| `/surprise`, `/on-this-day` | Reviewed match-night rediscovery; exact match/transfer calendar moments with explicitly nearby fallbacks |
-| `/stories` | Editorial thread leading to five standalone, chrome-off, `noindex` chapters |
+| `/surprise`, `/on-this-day` | Reviewed match-night rediscovery; exact calendar moments with explicitly nearby fallbacks |
+| `/stories` | Editorial thread (live route) leading to five standalone, chrome-off, `noindex` chapters |
+| `/_emdash/admin` | CMS admin: one editor, passkey sign-in, disallowed in robots |
 
 The retired surface decisions still hold: `/history-changed`, `/collection`, and
 `/embed` are gone; saved `/cut` receipts are unlisted and `noindex`; `/opponents`
 redirects to search; `/questions` resolves to Explore; and the old `/journey*`
 entry points redirect to canonical Stories URLs.
 
-### Stories — five chapters complete
-
-The chapter registry in `lib/journey.ts` is the source of truth:
+### Stories — five chapters
 
 1. **Two No. 7s** — Best and Ronaldo across shirt, fifth-season peak, European
    Cup, and final goal.
@@ -100,10 +126,12 @@ The chapter registry in `lib/journey.ts` is the source of truth:
 4. **Fergie time** — three 2–1 comeback shapes across 1993, 1999, and 2023.
 5. **A thread of nights** — ten authored archive knots from 1909 to 2024.
 
-The `/stories` index was rebuilt on 2026-07-11 as one continuous editorial
-thread rather than a card shelf. Chapter facts are derived from the same match,
-event, lineup, comparison, and trail queries used by the application and are
-pinned by `tests/journey.test.ts`.
+The shelf (titles, descriptions, order) comes from the EmDash `stories`
+collection through `lib/journey.ts`. *A thread of nights* reads its ten
+stations from EmDash `night` blocks, whose copy names record facts by token so
+a wrong fact fails the render and the tests. The other four story bodies stay
+in code: moving them would take about a dozen bespoke block types. Chapter
+facts are pinned by `tests/journey.test.ts`.
 
 ### Rediscovery and mobile
 
@@ -114,36 +142,64 @@ pinned by `tests/journey.test.ts`.
   contribution.
 - Curated nights remain a deliberate editorial layer over the record rather
   than an automated “greatest matches” ranking.
-- Mobile Waves 0–2 remain complete: navigation and sheets, match filters,
-  detail tabs, register/season/archive card treatments, analytics pager, and
-  homepage polish. The post-launch pass adds the five-primary/More navigation
-  hierarchy and the player identity band. Remaining notes are optional refinement.
+- Mobile Waves 0–2 remain complete, with the five-primary/More navigation
+  hierarchy and the player identity band. Remaining notes are optional
+  refinement.
 
 ### Film and campaign assets
 
+Unchanged since July; not re-inspected for this update.
+
 - `red-thread-master-v8` is the current rendered master: **1920×1080, 30 fps,
   2,700 frames / 90 seconds**.
-- The film moves through four match signatures, the Best/Ronaldo rhyme, the
-  Treble, the shared Fergie-time clock and late-goal bloom, Fortress OT, and a
-  real 1954 Chelsea match receipt.
 - Film facts are frozen from the canonical database by
   `scripts/generate-video-data.ts`; editorial emphasis lives in a separate
   featured-match manifest.
 - The master uses an authored generated score, licensed/attributed media, no
   broadcast footage, a mute/caption composition, and a VTT caption file.
-- Earlier prototype and v2–v7 renders remain comparison artifacts. Short and
-  vertical distribution cuts are not yet shipped.
+- Short and vertical distribution cuts are not shipped.
 
 ### Development and quality gates
 
-CI currently runs `knip`, canonical-data validation, database build, media
-cache/check, unit tests, the production Astro build, and the static-render
-disposition check on Node 24. The scheduled updater separately fetches and
-commits new results when available.
+CI (`ci.yml`, Node 24) runs `knip`, canonical validation, the database build,
+media reconcile and check, the record index, unit tests, the copy catalogue
+extract and lint, the production Astro build, the Worker config check, a
+`wrangler deploy --dry-run`, and the static-render disposition check.
 
-A dev-only OpenGraph lab now exists at `/dev/og-lab` with three design
-directions. It returns 404 in production and has not changed the production OG
-renderer; it is exploration, not a shipped social-card redesign.
+*Measured 2026-12-09 on a clean checkout of master:*
+
+| Check | Result |
+|---|---|
+| `npm test` | 327 pass, 0 fail |
+| `npm run validate` | 0 errors, 40 coverage warnings |
+| `npm run lint` | 0 errors, 49 warnings |
+| `npm run check:media` | passed: 465 records, 324 cached, 141 fallback-only |
+| `npm run check:overdue` | no overdue fixtures |
+
+Two local notes. `npm test` needs `npm run emdash:index` first, as CI does,
+or `tests/editorial.test.ts` fails on a missing generated file. And the full
+production build was not re-run for this update; CI passed on #85, the
+latest change.
+
+The dev-only OpenGraph lab at `/dev/og-lab` still exists. It is exploration,
+not a shipped social-card redesign.
+
+---
+
+## Evidence on hand
+
+No read later than 27 November is recorded.
+
+| Source | Read | Finding |
+|---|---|---|
+| Umami, 29 Sep – 10 Nov | 2026-11-10 | About 280 human-ish visitors after removing a bot-like China/Singapore cluster; almost no return visits; search about 95% of referrals; `/stories` had 7 visitors; no story, share or related-content events |
+| Search Console | 2026-11-10 | 1.97k pages indexed, 12.7k not; 224 clicks in about three months; sitemap resubmitted that day with 1,475 URLs |
+| Search Console | 2026-11-27 | Indexed pages fell to 1.27k; impressions dominated by the robots-disallowed `/matches?competition=champions-league` URL; no site-side fault found |
+| Cloudflare, 14–27 Nov | 2026-11-27 | 6 uncaught exceptions in 35.7k invocations, on cutover-era versions; 0 asset 5xx; 16.4k asset 4xx and 15.5k asset requests under a `localhost` hostname, both unexplained |
+| Lighthouse on production | 2026-11-27 | All 36 runs scored 97–100, CLS about 0. The homepage, a live route, responds in 0.6–2.1 s against 51–83 ms for prerendered pages |
+
+The 27 November rows are written up in `docs/PERF.md` and the migration plan
+(#85, merged 2026-12-09).
 
 ---
 
@@ -152,67 +208,69 @@ renderer; it is exploration, not a shipped social-card redesign.
 | Date | Milestone |
 |---|---|
 | 2026-07-03 | Rediscovery engine shipped across entity pages, homepage, and `/surprise` |
-| 2026-07-09–10 | First three evidence-led Stories chapters completed and canonicalized under `/stories/*` |
-| 2026-07-10 | Fergie-time and ten-night archive chapters added, taking Stories to five |
-| 2026-07-11 | Stories index redesigned as an editorial thread; Remotion film workspace and data fixture established |
-| 2026-07-12 | 90-second master advanced through v8, with final-goal/lineup evidence and the expanded Best/Ronaldo comparison |
-| 2026-07-14 | Post-launch Phases 1–8 implemented and verified locally: connected match loop, explained rediscovery, reliable calendar, reduced discovery/navigation, player mobile composition, and quality cleanup |
-| 2026-07-14 | Phase 9 production release completed at `utdred.com` after a full 7,829-page Vercel build and representative route/interaction smoke checks |
+| 2026-07-09–12 | Five Stories chapters completed; Stories index rebuilt as an editorial thread; 90-second film master reached v8 |
+| 2026-07-14 | Post-launch Phases 1–9 implemented and released at `utdred.com` |
+| 2026-08-23 – 09-23 | Site exported statically and its crawl footprint cut to fit Vercel limits |
+| 2026-09-29 | September UX review implemented; Umami measurement integrated |
+| 2026-10-07 | Production moved from Vercel to Cloudflare (#77) |
+| 2026-11-10 | League results found stalled since 21 September; Wikipedia fallback and overdue-fixture check added, five matches backfilled |
+| 2026-11-10 | Every player, opponent and season prerendered as an indexable page (#78); sitemap resubmitted |
+| 2026-11-13–14 | Astro + EmDash port merged and production cut over (#79–#81); admin and publish loop proven |
+| 2026-11-27 | Next.js removed (#82); *A thread of nights* reads EmDash night blocks (#83, #84); watch week closed (written up in #85) |
 
 ---
 
 ## In progress
 
-### Player-media coverage and research merge
+### Player-media coverage
 
-The current media manifest explicitly represents the exhaustive verified roster:
-**359 resolved records and 797 entries in the missing ledger**. Eight alphabetic
-research batches cover all **1,130** canonical identities: **349 candidates
-found, 765 unresolved, and 16 ambiguous**. The merge preserves existing curated
-records, adds 219 new candidates, and keeps legacy player-record aliases
-explicit in the missing ledger.
-
-The roster and research validators pass, the bundled SQLite database has been
-rebuilt, and the full test suite passes. **218 of the 359 player records have
-local WebP assets; 141 remain fallback-only** because Wikimedia rate-limited the
-cache pass. The records retain their verified Commons URLs and attribution for a
-later retry. The media audit currently flags 14 era mismatches, 15 non-portrait
-filename heuristics, and 8 duplicate Commons files for human review.
-
-The intended end state is:
-
-- every verified player remains explicit in either `records` or `missing`;
-- research batches are disjoint and schema-valid before merge;
-- cached files and attribution metadata pass media validation for the 218 local
-  player assets; the remaining 141 need a later Wikimedia retry;
-- unresolved players degrade honestly to initials rather than disappearing;
-- the strict roster gate is considered for CI once the manifest has stabilized.
+No change since July. The manifest holds **359 resolved player records and 797
+entries in the missing ledger** (*measured 2026-12-09*). **218 of the 359 have
+local WebP assets; 141 are fallback-only** because Wikimedia rate-limited the
+cache pass. The July audit flagged 14 era mismatches, 15 non-portrait filename
+heuristics and 8 duplicate Commons files for human review; none has been
+reviewed since.
 
 ---
 
 ## Open now
 
-1. **Collect the Phase 9 validation evidence.** Ask representative fans to use
+In the order the evidence suggests.
+
+1. **Re-read Search Console and Umami, then decide on match pages.** Indexed
+   pages fell after the player, opponent and season pages became indexable, and
+   the cause is not established. Step 3 of `docs/INDEXABLE-RECORDS-SCOPE.md`
+   (all ~6,000 match pages) is gated on whether step 2 moved search entries.
+   Both dashboards need the maintainer's sign-in.
+2. **Pre-launch fixes for a wider community launch.** The maintainer sequenced
+   these after the migration: rewrite the remaining machine-sounding copy in a
+   human voice, and harden search against accents, nicknames and misspellings.
+   Search aliases exist; neither item has been re-tested against the original
+   RedCafe feedback. Evidence base: `docs/audience-evidence-base.md`.
+3. **Collect the Phase 9 validation evidence.** Ask representative fans to use
    the production night-to-thread loop without prompting and record what they
-   do. The implementation and production release are verified; screenshots and
-   smoke checks alone do not validate the product sequence.
-2. **Retry and review player-media caching.** Re-run the cache after the
-   Wikimedia rate-limit window, then inspect the 14 era mismatches, 15
-   non-portrait heuristics, and 8 duplicate Commons files before treating the
-   portrait lane as fully polished.
-3. **Reconcile `BACKLOG.md` with the new media model.** Its “~17 missing” and
-   “~850 outside media cohort” language predates the exhaustive `records` +
-   `missing` roster ledger and no longer describes the same coverage contract.
-4. **Decide whether to productionize the OG lab.** If continued, test real
-   question, match, player, and story payloads before changing `lib/og-card.tsx`.
-5. **Choose a film distribution target before making derivatives.** The 90s
-   master exists; 60/30/15-second and 9:16 cuts, a full-film web embed, and any
-   formal campaign release remain separate decisions.
+   do. Smoke checks do not validate the product sequence.
+4. **Explain the Cloudflare asset anomalies.** 16.4k asset 4xx and 15.5k
+   `localhost`-hostname asset requests in two weeks.
+5. **Decide whether the live-route response time matters.** The homepage takes
+   about a second to respond where prerendered pages take under 100 ms.
+6. **Retry and review player-media caching**, as above.
+7. **Reconcile `BACKLOG.md` with the media model.** Its “~17 missing” and
+   “~850 outside media cohort” language predates the `records` + `missing`
+   ledger.
+8. **Decide on the OG lab and on film derivatives.** Both are unchanged since
+   July and neither has a target.
+9. **Prune stale pull requests and branches.** Five Cursor PRs from June and
+   July (#33, #49, #51, #59, #67) predate the Astro move, and 45 remote
+   branches remain.
 
 ### Minor known backlog
 
-- Strict player-media coverage is not yet part of CI.
+- Strict player-media coverage is not part of CI.
 - Pre-war own-goal scorers without identities still render as `Unknown`.
+- The home defeat to Bournemouth (0–3, 25 October 2026) has a lineup but no
+  goal events (*measured 2026-12-09*).
+- The record-guard GitHub token expires on 14 November 2027.
 - Opponent monograms, compact pitch surnames, and surviving three-letter club
   codes are intentional product choices, not defects.
 
@@ -222,41 +280,51 @@ The intended end state is:
 
 | Item | Decision |
 |---|---|
-| Expanded questions catalogue | No volume target. Keep the four promoted myths until a new lens passes the publication gate in the post-launch plan; archived slugs may remain routable and `noindex`. |
-| `/explore` restructure | Implemented 2026-07-14. The promoted doorway contains Questions and curated Comparisons; registered cuts remain only for API, machine-answer, and saved-receipt consumers. |
-| Freshness/history-digest surface | Removed as outside the product purpose. The lingering workflow invocation is a bug, not a reason to restore the surface. |
+| Framework and CMS | Astro + EmDash, for the CMS and not for performance (ADR 0006, superseding ADR 0005's conclusion). |
+| Publishing model | One editor, no review queue. Four live routes; the rest prerendered; every publish snapshots to git and deploys. |
+| Story bodies in the CMS | Stopped at *A thread of nights*. The other four stay in code. |
+| Deploy ownership | GitHub Actions only. Cloudflare Workers Builds stays disabled. |
+| Expanded questions catalogue | No volume target. Keep the four promoted myths until a new lens passes the publication gate; archived slugs may remain routable and `noindex`. |
+| `/explore` restructure | Implemented 2026-07-14. The promoted doorway contains Questions and curated Comparisons only. |
+| Freshness/history-digest surface | Removed as outside the product purpose. |
 | Broad chart consolidation | Parked until a concrete user-visible problem or broader chart pass justifies it. |
-| Compare custom picker removal | Implemented 2026-07-14. The creation UI is gone; valid incoming arbitrary comparison URLs remain temporarily readable and unlisted. |
-| More Stories chapters | No active chapter roadmap. The current collection is five; another chapter must earn a distinct evidence-backed beat sheet. |
+| Compare custom picker | Removed 2026-07-14. Valid incoming arbitrary comparison URLs remain readable and unlisted. |
+| More Stories chapters | No active chapter roadmap. Another chapter must earn a distinct evidence-backed beat sheet. |
 | Homepage opening order | Keep the silent, one-pass 20-second Best/Ronaldo excerpt before the served night. Do not restore sound, looping, or the 90-second embed. |
 
 ---
 
 ## Documentation health
 
-The code, tests, and current manifests were treated as authoritative in this
-review. Two narrative documents contain stale framing:
+Code, tests, workflows and current manifests were treated as authoritative.
+These documents contain stale framing:
 
-- `docs/JOURNEY.md` still has an implementation-location paragraph that names
-  only the first three routes even though the same file later documents chapters
-  four and five.
-- `docs/SIZZLE-REEL-SCOPE.md` retains discovery-stage recommendations and open
-  pre-production questions above/below notes for already rendered masters.
-
-Those docs remain useful design records, but their old “next move” sections
-should not be read as current project status.
+- `docs/PIPELINE.md` still has Vercel retention and preview sections.
+- `docs/PERF.md` now leads with the production Astro measurements; the
+  sections below them are pre-migration Next and Vercel history.
+- `docs/POST-LAUNCH-IMPLEMENTATION-PLAN.md` describes Vercel deployments and a
+  293-test suite; its phases are done apart from fan validation.
+- `docs/README.md` says the migration plan is the authority “until the
+  ARCHITECTURE.md rewrite lands”. `ARCHITECTURE.md` now describes the Worker.
+- `docs/JOURNEY.md` §8 and `docs/SIZZLE-REEL-SCOPE.md` keep old “next move”
+  sections that should not be read as current status.
 
 ## References
 
 | Document | Role |
 |---|---|
 | `PRODUCT.md` | Product definition and promise |
-| `docs/POST-LAUNCH-IMPLEMENTATION-PLAN.md` | Active phase order, implementation scope, and exit gates |
 | `CONTEXT.md` | Audience, soul + foundation, lens-not-loom, and surface verdicts |
+| `docs/ARCHITECTURE.md` | The Worker, rendering strategy and schema changes |
+| `docs/EMDASH-MIGRATION-PLAN.md` | Migration record, cutover runbook and watch-week result |
+| `docs/PIPELINE.md` | Update and deploy pipeline |
+| `docs/INDEXABLE-RECORDS-SCOPE.md` | What is prerendered and indexable, and the step 3 gate |
+| `docs/PERF.md` | Performance budgets and measurements |
+| `docs/audience-evidence-base.md` | Audience and competitor research for the wider launch |
+| `docs/POST-LAUNCH-IMPLEMENTATION-PLAN.md` | Post-launch phases and the open validation gate |
 | `BACKLOG.md` | Small bugs and intentional non-fixes; media entries need reconciliation |
 | `docs/DATA-MODEL.md` | Canonical data and SQLite model |
 | `docs/SOURCE-AUDIT.md` | Provenance and coverage limits |
-| `docs/PIPELINE.md` | Update/deploy architecture |
 | `docs/JOURNEY.md` | Stories design and implementation record |
-| `video/README.md` | Current film composition and render contract |
+| `video/README.md` | Film composition and render contract |
 | `docs/OG-DESIGN-LAB.md` | Dev-only OG exploration handoff |
