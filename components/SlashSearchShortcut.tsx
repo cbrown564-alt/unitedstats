@@ -11,7 +11,7 @@ import {
 
 /**
  * Global "/" shortcut — focus a visible page search field when one exists,
- * otherwise fall back to sidebar search (lg+) or the mobile search shell.
+ * otherwise open the masthead search dialog.
  */
 export function SlashSearchShortcut() {
   useEffect(() => {

@@ -54,5 +54,5 @@ export default async function StoryPage({
   if (!chapter) notFound();
 
   const Story = STORY_COMPONENTS[chapter.slug];
-  return <><nav aria-label="Leave story" className="fixed left-3 top-3 z-[100] flex gap-4 rounded-full border border-line bg-pitch/95 px-4 py-3 text-sm text-ink shadow-lg"><Link href="/explore" className="focus-ring">← Discover</Link><Link href="/matches" className="focus-ring">Match archive</Link></nav><div className="pt-16"><Story /></div><StoryProgress slug={chapter.slug} /></>;
+  return <><nav aria-label="Leave story" className="flex gap-6 border-b-4 border-double bg-pitch px-[5%] py-3 font-bold text-ink"><Link href="/stories" className="focus-ring">← Stories</Link><Link href="/matches" className="focus-ring">Match archive</Link></nav><div className="pt-16"><Story /></div><StoryProgress slug={chapter.slug} /></>;
 }

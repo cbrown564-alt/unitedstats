@@ -41,7 +41,7 @@ function Portrait({year:y}:{year:SupporterYear}) {
       <p className="mt-3 text-xl">{y.trophies === 1 ? "One honour" : y.trophies + " honours"} · {Math.round(100*y.wins/y.played)}% won</p>
     </header>
     <div className="flex h-2 overflow-hidden rounded-full" aria-hidden>
-      {[[y.wins,"var(--color-win)"],[y.draws,"var(--color-gold)"],[y.losses,"var(--color-loss)"]].map(([n,color])=>
+      {[[y.wins,"var(--color-win)"],[y.draws,"var(--color-draw)"],[y.losses,"var(--color-loss)"]].map(([n,color])=>
         <span key={color} style={{width: 100*Number(n)/y.played + "%", backgroundColor:String(color)}} />)}
     </div>
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">{totals.map(([label,n])=><div key={label}>

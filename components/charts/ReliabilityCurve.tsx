@@ -5,11 +5,9 @@ import type { CalibrationBucket } from "@/lib/predict";
  * win expectancy actually come true? Each expectancy decile is a point at
  * (expected, observed) against the dashed **perfect-forecast diagonal** — the
  * baseline encoded into the geometry rather than asserted in prose. The red
- * points-share dots hug the line when the ratings are honest; the gold win-rate
+ * points-share dots hug the line when the ratings are honest; the black win-rate
  * dots sit lower, and the grey band between them is exactly where draws live (it
- * fattens in the middle, where evenly-matched games draw most). Win-rate is gold,
- * not the win token: here colour distinguishes two forecast series, so it must
- * read apart from the devil-red points-share rather than carry result-state.
+ * fattens in the middle, where evenly-matched games draw most).
  *
  * Bespoke: it's the one object that makes "the ratings are calibrated" *visible*,
  * which a W/D/L table can only state. Static SVG, no inspection layer needed —
@@ -79,10 +77,10 @@ export function ReliabilityCurve({ buckets }: { buckets: CalibrationBucket[] }) 
         {/* the draw band: gap between points-share and win-rate, the draws live here */}
         <path d={band} fill="var(--color-draw)" opacity={0.12} />
 
-        {/* win rate — hollow gold, sits below the line; the gap is draws */}
-        <polyline points={poly(winC)} fill="none" stroke="var(--color-gold)" strokeWidth={1} opacity={0.5} />
+        {/* win rate — hollow black, sits below the line; the gap is draws */}
+        <polyline points={poly(winC)} fill="none" stroke="var(--color-win)" strokeWidth={1} opacity={0.5} />
         {winC.map((c, i) => (
-          <circle key={i} cx={c[0]} cy={c[1]} r={3} fill="var(--color-pitch)" stroke="var(--color-gold)" strokeWidth={1.3} />
+          <circle key={i} cx={c[0]} cy={c[1]} r={3} fill="var(--color-pitch)" stroke="var(--color-win)" strokeWidth={1.3} />
         ))}
 
         {/* points share — solid red, hugs the diagonal when calibrated */}
@@ -109,7 +107,7 @@ export function ReliabilityCurve({ buckets }: { buckets: CalibrationBucket[] }) 
           <span>Points share</span>
         </p>
         <p className="flex items-center gap-1.5">
-          <span aria-hidden className="h-2 w-2 shrink-0 rounded-full border border-gold bg-pitch" />
+          <span aria-hidden className="h-2 w-2 shrink-0 rounded-full border border-win bg-pitch" />
           <span>Win rate</span>
         </p>
       </figcaption>

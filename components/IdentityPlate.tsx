@@ -1,350 +1,269 @@
 import Link from "next/link";
-import { seasonHref } from "@/lib/publishedHref";
-import { WdlBar } from "@/components/WdlBar";
-import { GoalDiff } from "@/components/GoalDiff";
-import { ShareCite } from "@/components/ShareCite";
-import { fmtNum, pct } from "@/lib/format";
+import { GoalDiff } from "./GoalDiff";
+import type { ReactNode } from "react";
+import type { ManagerRecord, MatchRow, OpponentRecord, Record_ } from "@/lib/queries";
+import { clubName, fmtDate, fmtNum, homeAwayLabel, pct, scoreNote } from "@/lib/format";
+import { matchHref, seasonHref, playerHref } from "@/lib/publishedHref";
+import { AnnualPortrait } from "./AnnualPortrait";
+import { EditionLine } from "./Annual";
 
-/**
- * One cell of the plate's stat strip: a figure, its label, an optional line of
- * support. Every cell has the same three rows, so the strip reads on one
- * baseline however many cells a subject earns.
- */
-export interface PlateCell {
-  value: React.ReactNode;
-  label: string;
-  detail?: React.ReactNode;
-  tone?: string;
-  /** A small glyph seated before the figure (a trophy for silverware). */
-  icon?: React.ReactNode;
-  /** Hover text, for a cell whose detail is too long to print. */
-  title?: string;
-}
+type RecordLine = { label: string; record: Record_; href?: string };
 
-/**
- * The dominant figure — the answer the plate leads with. Defaults to win rate
- * ("63% won, from N matches") for the head-to-head / tenure pages; a season
- * overrides it with its league finish, since *that* is the season's verdict.
- */
-export interface PlateHeadline {
-  value: React.ReactNode;
-  /** Short uppercase qualifier after the figure ("won", "league finish"). */
-  label: string;
-  /** Context line beneath ("from N matches", "Champions of the …"). */
-  sub?: React.ReactNode;
-  /** Figure colour class; defaults to devil-bright. */
-  tone?: string;
-}
-
-/** One band on the span track: positions are 0..1 along the rail. */
-export interface SpanSegment {
-  from: number;
-  to: number;
-  title?: string;
-}
-
-/** Best season marker on the span rail — same gold pip idiom as {@link PlayerPlate}. */
-interface SpanPeakSeason {
-  season: string;
-  /** Fraction 0..1 along the span rail */
-  at: number;
-  title: string;
-  /** Visible label after the season ("Best season", "Most prolific"). */
-  label?: string;
-}
-
-interface SpanProps {
-  leftLabel: string;
-  left: React.ReactNode;
-  rightLabel: string;
-  right: React.ReactNode;
-  caption?: React.ReactNode;
-  /** Tenure-style bands; omit for a single continuous span. */
-  segments?: SpanSegment[];
-  /** A drawn chart that replaces the plain rail (e.g. the rivalry cord). */
-  rail?: React.ReactNode;
-  peakSeason?: SpanPeakSeason;
-}
-
-// ------------------------------------------------------------------ shell
-
-/**
- * The floodlit plate's frame, shared by `IdentityPlate` and `PlayerPlate`.
- *
- * Desktop: a full-height media rail on the left (a portrait bleeds to its edges;
- * an emblem — crest, season lap — sits centred on the tinted ground), and the
- * identity header and body to its right. Phone: the media drops to a compact
- * tile beside the header, and the body runs the full width beneath.
- */
-export function PlateShell({
-  media,
-  mediaKind = "emblem",
-  mediaNote,
-  mediaBackdrop,
-  accent,
-  share,
-  eyebrow,
-  title,
-  subtitle,
-  children,
-  footer,
-}: {
-  media?: React.ReactNode;
-  /** `portrait` bleeds the image to the rail's edges; `emblem` centres it. */
-  mediaKind?: "portrait" | "emblem";
-  /** Small print or a legend under the media (attribution, a chart key). */
-  mediaNote?: React.ReactNode;
-  /** A portrait's image URL, blurred behind the rail so it runs the full height. */
-  mediaBackdrop?: string | null;
-  /** Floodlight wash colour — the club's colour for an opponent, else devil red. */
-  accent?: string;
-  share?: { path: string; title: string };
-  eyebrow: string;
-  title: string;
-  subtitle?: React.ReactNode;
-  children: React.ReactNode;
-  footer?: React.ReactNode;
-}) {
-  const wash = accent ?? "var(--color-devil)";
+export function ResultsTable({ title, rows, total }: { title: string; rows: RecordLine[]; total?: Record_ }) {
+  const lines = rows.filter((row) => row.record.p);
+  if (total) lines.push({ label: "Total", record: total });
   return (
-    <section
-      className={`plate ${media ? "" : "plate--bare"}`}
-      style={{ "--plate-accent": wash } as React.CSSProperties}
-    >
-      <div className="hero-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden />
-      <div className="plate-wash" aria-hidden />
-
-      {media && (
-        <div className={`plate-media plate-media--${mediaKind}`}>
-          {mediaBackdrop && (
-            <div
-              className="plate-media-backdrop"
-              style={{ "--plate-backdrop": `url("${mediaBackdrop}")` } as React.CSSProperties}
-              aria-hidden
-            />
-          )}
-          <div className="plate-media-figure">{media}</div>
-          {mediaNote && <div className="plate-media-note">{mediaNote}</div>}
-        </div>
+    <section className="annual annual-ledger">
+      <h2>{title}</h2>
+      <table>
+        <thead>
+          <tr>
+            {["Record", "P", "W", "D", "L", "F", "A"].map((label) => (
+              <th scope="col" key={label}>
+                {label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {lines.map(({ label, record: r, href }) => (
+            <tr key={label}>
+              <th scope="row">{href ? <Link href={href}>{label}</Link> : label}</th>
+              <td>{fmtNum(r.p)}</td>
+              <td>{fmtNum(r.w)}</td>
+              <td className="text-draw">{fmtNum(r.d)}</td>
+              <td className="text-loss">{fmtNum(r.l)}</td>
+              <td>{fmtNum(r.gf)}</td>
+              <td>{fmtNum(r.ga)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {total && (
+        <p className="ledger-note">
+          {pct(total.w, total.p)} won · Goal difference <GoalDiff gf={total.gf} ga={total.ga} inline />
+        </p>
       )}
-
-      <header className="plate-head">
-        <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-devil-bright">{eyebrow}</p>
-          <h1 className="plate-title display text-balance">{title}</h1>
-          {subtitle && (
-            <p className="plate-subtitle stat-num mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-ink-dim">
-              {subtitle}
-            </p>
-          )}
-        </div>
-        {share && (
-          <div className="plate-share">
-            <ShareCite path={share.path} title={share.title} />
-          </div>
-        )}
-      </header>
-
-      <div className="plate-body">{children}</div>
-
-      {footer && <div className="plate-foot">{footer}</div>}
     </section>
   );
 }
 
-/**
- * The stat strip: one dominant figure, then equal cells divided by hairlines.
- * `lead` is an optional cell that renders first in the strip (goal difference,
- * which brings its own unit toggle).
- */
-export function PlateStats({
-  headline,
-  lead,
-  cells,
+type Spell = { date_from: string; date_to: string | null };
+export function ManagerProfile({
+  manager: m,
+  tenures,
+  matches,
+  major,
+  minor,
+  highlight,
 }: {
-  headline: PlateHeadline;
-  lead?: React.ReactNode;
-  cells: PlateCell[];
+  manager: ManagerRecord;
+  tenures: Spell[];
+  matches: MatchRow[];
+  major: number;
+  minor: number;
+  highlight?: ReactNode;
 }) {
-  const count = cells.length + (lead ? 1 : 0);
+  const first = matches.at(-1);
+  const latest = matches[0];
+  const busby = m.id === "matt-busby";
   return (
-    <div className="plate-stats" style={{ "--plate-cells": Math.max(1, count) } as React.CSSProperties}>
-      <div className="plate-headline">
-        <span className={`plate-figure stat-num font-semibold ${headline.tone ?? "text-devil-bright"}`}>
-          {headline.value}
-        </span>
-        <span className="plate-headline-label">{headline.label}</span>
-        {headline.sub && <p className="plate-headline-sub stat-num">{headline.sub}</p>}
-      </div>
-      {count > 0 && (
-        <dl className="plate-cells">
-          {lead && <div className="plate-cell">{lead}</div>}
-          {cells.map((c) => (
-            <div key={c.label} className="plate-cell" title={c.title}>
-              <dd className={`plate-cell-value stat-num ${c.tone ?? "text-ink"}`}>
-                {c.icon}
-                {c.value}
-              </dd>
-              <dt className="plate-cell-label">{c.label}</dt>
-              {c.detail && <dd className="plate-cell-detail">{c.detail}</dd>}
-            </div>
-          ))}
-        </dl>
-      )}
-    </div>
-  );
-}
-
-// ------------------------------------------------------------------ identity plate
-
-interface IdentityPlateProps {
-  eyebrow: string;
-  /** A `ClubBadge` or `PlayerPortrait`, or a drawn emblem (the season lap). */
-  leading?: React.ReactNode;
-  /** How the leading visual sits in the rail; portraits bleed, emblems centre. */
-  leadingKind?: "portrait" | "emblem";
-  /** Small print or a key under the leading visual. */
-  leadingNote?: React.ReactNode;
-  /** Portrait URL for the rail's blurred backdrop. */
-  leadingBackdrop?: string | null;
-  title: string;
-  subtitle?: React.ReactNode;
-  record: { w: number; d: number; l: number; p: number; gf: number; ga: number };
-  /** Overrides the default win-rate headline; see {@link PlateHeadline}. */
-  headline?: PlateHeadline;
-  /** Extra cells in the stat strip; goal difference is always the first. */
-  secondary?: PlateCell[];
-  /** Floodlight wash colour — the club's colour for an opponent, else devil red. */
-  accent?: string;
-  span?: SpanProps;
-  /** Copy-link / cite affordance, rendered in the header row. */
-  share?: { path: string; title: string };
-}
-
-/**
- * The head-to-head / tenure / season plate. Shared by `/opponent/[id]`,
- * `/manager/[id]` and `/seasons/[season]`: the subject in the media rail, one
- * dominant figure that *is* the answer, a strip of supporting cells on one
- * baseline, the W-D-L record edge to edge, and an optional span track where the
- * relationship's life reads as position.
- *
- * Sibling to `PlayerPlate`, which shares the frame but leads with goals.
- */
-export function IdentityPlate({
-  eyebrow, leading, leadingKind = "emblem", leadingNote, leadingBackdrop, title, subtitle, record, headline, secondary = [], accent, span, share,
-}: IdentityPlateProps) {
-  const { w, d, l, p, gf, ga } = record;
-  const head: PlateHeadline = headline ?? {
-    value: pct(w, p),
-    label: "won",
-    sub: <>from {fmtNum(p)} {p === 1 ? "match" : "matches"}</>,
-    // The default headline is the win rate, so it wears the win colour, not brand
-    // red (which now reads as the loss pole). Overrides set their own tone.
-    tone: "text-win",
-  };
-
-  return (
-    <PlateShell
-      media={leading}
-      mediaKind={leadingKind}
-      mediaNote={leadingNote}
-      mediaBackdrop={leadingBackdrop}
-      accent={accent}
-      share={share}
-      eyebrow={eyebrow}
-      title={title}
-      subtitle={subtitle}
-    >
-      <PlateStats headline={head} lead={<GoalDiff gf={gf} ga={ga} played={p} variant="cell" />} cells={secondary} />
-
-      {/* The record as one edge-to-edge stacked bar — win | draw | loss with the
-          counts seated inside each segment, so it states itself without a caption. */}
-      <div className="mt-5">
-        <WdlBar w={w} d={d} l={l} size="lg" variant="stacked" showLabels />
-      </div>
-
-      {span && <SpanTrack {...span} accent={accent ?? "var(--color-devil)"} />}
-    </PlateShell>
-  );
-}
-
-/** The gold best-season link, shared by the span tracks of both plates. */
-export function PeakSeasonLink({
-  season, title, label,
-}: { season: string; title: string; label: string }) {
-  return (
-    <Link
-      href={seasonHref(season)}
-      prefetch={false}
-      className="stat-num inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-gold/90 hover:text-gold focus-ring"
-      title={title}
-    >
-      <span aria-hidden className="inline-block h-2 w-2 rounded-full bg-gold shadow-[0_0_0_2.5px_rgb(245_197_24_/0.18)]" />
-      {season}
-      <span className="hidden font-sans text-[11px] uppercase tracking-[0.12em] text-gold/70 sm:inline">{label}</span>
-    </Link>
-  );
-}
-
-/**
- * The relationship as one span: earliest point on the left, latest on the right.
- * Tenure bands (a manager's separate spells) render as discrete coloured segments;
- * a single continuous fixture history fills the whole rail.
- */
-function SpanTrack({
-  leftLabel, left, rightLabel, right, caption, segments, peakSeason, rail, accent,
-}: SpanProps & { accent: string }) {
-  const bands = segments && segments.length > 0 ? segments : [{ from: 0, to: 1 }];
-  const peakAt =
-    peakSeason != null ? Math.min(96, Math.max(4, peakSeason.at * 100)) : null;
-
-  return (
-    <div className="plate-span">
-      {rail ? (
-        <div>{rail}</div>
-      ) : (
-        <div className="relative mt-1 h-1.5 rounded-full bg-panel-2 ring-1 ring-inset ring-line">
-          {bands.map((b, i) => (
-            <div
-              key={i}
-              className="absolute inset-y-0 rounded-full opacity-80"
-              style={{ left: `${b.from * 100}%`, width: `${Math.max(1.5, (b.to - b.from) * 100)}%`, backgroundColor: accent }}
-              title={b.title}
-            />
-          ))}
-          <span className="absolute -left-0.5 top-1/2 h-3 w-3 -translate-y-1/2 rounded-full border-2 border-pitch" style={{ backgroundColor: accent }} aria-hidden />
-          <span className="absolute -right-0.5 top-1/2 h-3 w-3 -translate-y-1/2 rounded-full border-2 border-pitch" style={{ backgroundColor: accent }} aria-hidden />
-          {peakAt != null && peakSeason && (
-            <Link
-              href={seasonHref(peakSeason.season)}
-              prefetch={false}
-              className="group/peak absolute top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-full focus-ring"
-              style={{ left: `${peakAt}%` }}
-              title={peakSeason.title}
-              aria-label={peakSeason.title}
-            >
-              <span className="block h-3.5 w-3.5 rounded-full border-2 border-pitch bg-gold shadow-[0_0_0_3px_rgb(245_197_24_/0.18)]" aria-hidden />
-            </Link>
+    <header className="annual">
+      <EditionLine path={`/manager/${m.id}`} title={`${m.name} — Manchester United record`}>
+        {[m.role || "Manager", m.nationality].filter(Boolean).join(" · ")}
+      </EditionLine>
+      <div className="annual-profile">
+        <AnnualPortrait kind="manager" id={m.id} name={m.name} />
+        <div className="annual-copy">
+          <h1>{m.name}</h1>
+          <p className="annual-totals">
+            {fmtNum(m.p)} {m.p === 1 ? "match" : "matches"}{" "}
+            {major > 0 && (
+              <>
+                <span> · </span>
+                <b>
+                  {major} major {major === 1 ? "honour" : "honours"}
+                </b>
+              </>
+            )}
+          </p>
+          {busby ? (
+            <>
+              <p>
+                Twenty years separated Busby’s first FA Cup win,{" "}
+                <Link href={matchHref("1948-04-24-blackpool-n")}>
+                  <span className="whitespace-nowrap">4–2</span> against Blackpool
+                </Link>
+                , and the night United became champions of Europe.
+              </p>
+              <p>
+                Ten years after Munich, he took United back to Wembley.{" "}
+                <Link href={playerHref("george-best")}>George Best</Link> put them ahead in extra time against{" "}
+                <Link href="/opponent/benfica">Benfica</Link> in the{" "}
+                <Link href={matchHref("1968-05-29-benfica-n")}>1968 European Cup final</Link>.
+              </p>
+            </>
+          ) : (
+            <>
+              {first && (
+                <p>
+                  The first recorded match in charge was against{" "}
+                  <Link href={matchHref(first.id)}>{first.opponent_name}</Link> on {fmtDate(first.date)}.
+                  {latest.id !== first.id && (
+                    <>
+                      {" "}
+                      The latest was against <Link href={matchHref(latest.id)}>{latest.opponent_name}</Link> on{" "}
+                      {fmtDate(latest.date)}.
+                    </>
+                  )}
+                </p>
+              )}
+              {highlight}
+            </>
           )}
         </div>
-      )}
-
-      <div className="plate-span-ends">
-        <div className="min-w-0">
-          <span className="plate-span-label">{leftLabel}</span>
-          <div className="truncate text-ink-dim">{left}</div>
-        </div>
-        {peakSeason ? (
-          <PeakSeasonLink season={peakSeason.season} title={peakSeason.title} label={peakSeason.label ?? "Best season"} />
-        ) : (
-          <span />
+        {tenures.length > 0 && (
+          <aside className="annual-dates spell-list">
+            <h2>In charge</h2>
+            {tenures.map((spell, index) => {
+              const games = matches.filter(
+                (g) => g.date >= spell.date_from && (!spell.date_to || g.date <= spell.date_to),
+              );
+              return (
+                <div key={spell.date_from}>
+                  <small>
+                    {tenures.length > 1 ? `Spell ${index + 1} · ` : ""}
+                    {fmtNum(games.length)} {games.length === 1 ? "match" : "matches"}
+                  </small>
+                  {fmtDate(spell.date_from)} – {spell.date_to ? fmtDate(spell.date_to) : "present"}
+                </div>
+              );
+            })}
+          </aside>
         )}
-        <div className="min-w-0 text-right">
-          <span className="plate-span-label">{rightLabel}</span>
-          <div className="truncate text-ink-dim">{right}</div>
-        </div>
       </div>
-      {caption && <p className="mt-2 text-[11px] leading-4 text-ink-faint">{caption}</p>}
-    </div>
+      <div className="annual-note">
+        <div>
+          <span>{pct(m.w, m.p)} won</span>
+          <span>
+            {fmtNum(m.gf)} goals for · {fmtNum(m.ga)} against
+          </span>
+          {minor > 0 && (
+            <span>
+              {minor} other {minor === 1 ? "honour" : "honours"}
+            </span>
+          )}
+        </div>
+        <Link href={`/matches?manager=${m.id}`}>All matches in The Form Book →</Link>
+      </div>
+    </header>
+  );
+}
+
+export function OpponentProfile({
+  opponent: o,
+  matches,
+  venues,
+  highlight,
+}: {
+  opponent: OpponentRecord;
+  matches: MatchRow[];
+  venues: RecordLine[];
+  highlight?: ReactNode;
+}) {
+  const first = matches.at(-1)!;
+  const latest = matches[0];
+  const benfica = o.id === "benfica";
+  const start = first.date.slice(0, 4),
+    end = latest.date.slice(0, 4);
+  return (
+    <header className="annual">
+      <EditionLine path={`/opponent/${o.id}`} title={`Manchester United v ${o.name} — head to head`}>
+        {["Head to head", o.country].filter(Boolean).join(" · ")} ·{" "}
+        <span className="whitespace-nowrap">{start === end ? start : `${start}–${end}`}</span>
+      </EditionLine>
+      <div className="annual-season opponent-lead">
+        <div className="annual-copy">
+          <h1>
+            {clubName(latest.date) === "Newton Heath" ? "Newton Heath" : "United"} v {benfica ? "Benfica" : o.name}
+          </h1>
+          {o.p > 1 && (
+            <p className="annual-totals">
+              {fmtNum(o.p)} meetings <span>·</span> {fmtNum(o.w)}&nbsp;won, {fmtNum(o.d)}&nbsp;drawn, {fmtNum(o.l)}
+              &nbsp;lost
+            </p>
+          )}
+          {benfica ? (
+            <>
+              <p>
+                United took a{" "}
+                <Link className="whitespace-nowrap" href={matchHref("1966-02-02-benfica-h")}>
+                  3–2 lead
+                </Link>{" "}
+                to Lisbon in March 1966. <Link href={playerHref("george-best")}>George Best</Link> scored twice in the
+                first thirteen minutes of a{" "}
+                <Link className="whitespace-nowrap" href={matchHref("1966-03-09-benfica-a")}>
+                  5–1 win
+                </Link>
+                .
+              </p>
+              <p>
+                Two years later, <Link href="/manager/matt-busby">Matt Busby’s</Link> side met Benfica again, this time
+                in the <Link href={matchHref("1968-05-29-benfica-n")}>European Cup final at Wembley</Link>.
+              </p>
+            </>
+          ) : (
+            <>
+              <p>
+                {o.p === 1 ? "The only recorded meeting" : "The first recorded meeting"} was{" "}
+                <Link href={matchHref(first.id)}>on {fmtDate(first.date)}</Link> in the {first.competition_name}.
+                {o.p > 1 && (
+                  <>
+                    {" "}
+                    The latest was <Link href={matchHref(latest.id)}>on {fmtDate(latest.date)}</Link>.
+                  </>
+                )}
+              </p>
+              {highlight}
+            </>
+          )}
+        </div>
+        <aside>
+          {o.p > 1 && <ResultsTable title="United’s record" rows={venues.length > 1 ? venues : []} total={o} />}
+          <Link className="annual-more" href={`/matches?opponent=${o.id}`}>
+            {o.p === 1 ? "This match" : `All ${fmtNum(o.p)} matches`} in The Form Book →
+          </Link>
+        </aside>
+      </div>
+    </header>
+  );
+}
+
+export function MeetingList({ matches, recent = false }: { matches: MatchRow[]; recent?: boolean }) {
+  return (
+    <section className="annual meeting-list">
+      <h2>{recent ? "Last eight meetings" : matches.length === 1 ? "The meeting" : "Every meeting"}</h2>
+      <p>United’s score first · {matches.length === 1 ? "Competitive record" : "Newest first"}</p>
+      <ol>
+        {matches.map((m) => (
+          <li key={m.id}>
+            <Link className="meeting-report" href={matchHref(m.id)}>
+              <time dateTime={m.date}>{fmtDate(m.date)}</time>
+              <span>
+                {m.competition_name}
+                {m.round && <small> · {m.round}</small>}
+              </span>
+              <span>{homeAwayLabel(m.venue)}</span>
+              <strong className={m.result === "W" ? "text-win" : m.result === "D" ? "text-draw" : "text-loss"}>
+                {m.gf}–{m.ga} <small>{scoreNote([m.pen_gf, m.pen_ga], !!m.aet)}</small>
+              </strong>
+            </Link>
+            <Link className="meeting-season" href={seasonHref(m.season)}>
+              {m.season.replace("-", "–")}
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }

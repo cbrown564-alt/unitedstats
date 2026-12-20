@@ -153,7 +153,7 @@ function OffMarketToggle({ total }: { total: number }) {
   );
 }
 
-/** Net figure, coloured by direction: red when the club spent, green when it banked. */
+/** Net figure, coloured by direction: red when the club spent, black when it banked. */
 function NetFigure({ net, hasFee }: { net: number; hasFee: boolean }) {
   if (!hasFee) {
     return <span className="stat-num text-[11px] uppercase tracking-[0.1em] text-ink-faint">undisclosed</span>;

@@ -243,7 +243,7 @@ export function SearchCommand({
               onHover={setActive}
               hideCoverage={mobileChrome}
               hideCoverageBelowSm={!mobileChrome}
-              detailBelow={mobileChrome}
+              detailBelow={mobileChrome || forMatches}
               footer={
                 forMatches ? undefined : (
                   <Link

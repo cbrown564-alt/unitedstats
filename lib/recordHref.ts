@@ -6,3 +6,11 @@ export function recordHref(kind: "match" | "player" | "opponent", id: string): s
   if (kind === "match") return `/record?kind=match&id=${encodeURIComponent(id)}`;
   return `/${kind}/${encodeURIComponent(id)}`;
 }
+
+export function playerHref(id: string): string {
+  return recordHref("player", id);
+}
+
+export function opponentHref(id: string): string {
+  return recordHref("opponent", id);
+}

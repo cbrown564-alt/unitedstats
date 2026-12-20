@@ -778,7 +778,7 @@ function majorHonourPhrase(key: string, n: number): string {
     case "league":
       return `${n} league title${n === 1 ? "" : "s"}`;
     case "european":
-      return `${n} Champions League${n === 1 ? "" : "s"}`;
+      return `${n} European ${n === 1 ? "trophy" : "trophies"}`;
     case "domestic-cup":
       return `${n} FA Cup${n === 1 ? "" : "s"}`;
     case "league-cup":

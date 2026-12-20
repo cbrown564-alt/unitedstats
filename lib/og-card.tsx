@@ -53,17 +53,17 @@ const ogOptions = (headers?: Record<string, string>) => ({
 
 // Brand tokens, inlined: the OG renderer (Satori) has no access to the
 // stylesheet's CSS custom properties, so these mirror app/globals.css.
-const PITCH = "#1e1a18";
-const PANEL_2 = "#322c28";
-const LINE = "#443b36";
-const INK = "#f3ede8";
-const INK_DIM = "#a89c94";
-const INK_FAINT = "#857a72";
-const DEVIL = "#ff3b1f";
-const GOLD = "#f5c518";
-const WIN = "#ffd94a";
-const DRAW = "#9a8d83";
-const LOSS = "#b7281c";
+const PITCH = "#f9f6ed";
+const PANEL_2 = "#eae5da";
+const LINE = "#c9c2b6";
+const INK = "#201e19";
+const INK_DIM = "#514c46";
+const INK_FAINT = "#645e54";
+const DEVIL = "#9e2116";
+const GOLD = "#785303";
+const WIN = INK;
+const DRAW = "#666666";
+const LOSS = "#a42117";
 
 function OgBrand() {
   return (
@@ -87,9 +87,9 @@ export function trustStrip(): TrustItem[] {
   ];
 }
 
-function OgTrustStrip({ items, dark = false }: { items: TrustItem[]; dark?: boolean }) {
+function OgTrustStrip({ items, backed = false }: { items: TrustItem[]; backed?: boolean }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", background: dark ? "rgba(30,26,24,.82)" : "transparent", padding: dark ? "12px 16px" : 0, borderRadius: dark ? 8 : 0 }}>
+    <div style={{ display: "flex", alignItems: "center", background: backed ? "rgba(249,246,237,.82)" : "transparent", padding: backed ? "12px 16px" : 0, borderRadius: backed ? 8 : 0 }}>
       <span style={{ color: DEVIL, fontFamily: MONO, fontSize: 16, letterSpacing: 2, marginRight: 22 }}>EVIDENCE</span>
       {items.map((item, index) => (
         <div key={item.lead} style={{ display: "flex", alignItems: "baseline" }}>
@@ -104,15 +104,15 @@ function OgTrustStrip({ items, dark = false }: { items: TrustItem[]; dark?: bool
 
 /** Literal shared shell for every OG composition: canvas, media crop, fixed scrim,
  * red identity spine, safe zone, brand line, and structured evidence line. */
-function OgFrame({ eyebrow, strip, media, scrim, darkEvidence = false, contextRight, padding = "58px 72px", children }: {
-  eyebrow: string; strip: TrustItem[]; media?: OgMedia; scrim?: string; darkEvidence?: boolean;
+function OgFrame({ eyebrow, strip, media, scrim, backedEvidence = false, contextRight, padding = "58px 72px", children }: {
+  eyebrow: string; strip: TrustItem[]; media?: OgMedia; scrim?: string; backedEvidence?: boolean;
   contextRight?: string; padding?: string; children: ReactNode;
 }) {
   return <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", overflow: "hidden", background: PITCH, color: INK, fontFamily: "Archivo" }}>
     {media && <div style={{ position: "absolute", left: 0, top: 0, width: 1200, height: 630, display: "flex", overflow: "hidden" }}>
       {/* @ts-expect-error ImageResponse supports local image ArrayBuffers. */}
       <img src={media.src} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: media.position ?? "50% 50%" }} />
-      <div style={{ position: "absolute", left: 0, top: 0, width: 1200, height: 630, background: scrim ?? "linear-gradient(90deg, rgba(30,26,24,.98), rgba(30,26,24,.72) 58%, rgba(30,26,24,.28))" }} />
+      <div style={{ position: "absolute", left: 0, top: 0, width: 1200, height: 630, background: scrim ?? "linear-gradient(90deg, rgba(249,246,237,.98), rgba(249,246,237,.72) 58%, rgba(249,246,237,.28))" }} />
     </div>}
     <div style={{ position: "absolute", left: 0, top: 0, width: 16, height: 630, background: DEVIL }} />
     <div style={{ position: "relative", flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", padding }}>
@@ -121,7 +121,7 @@ function OgFrame({ eyebrow, strip, media, scrim, darkEvidence = false, contextRi
         {contextRight && <span style={{ color: INK_FAINT, marginLeft: "auto", letterSpacing: 0, fontSize: 24 }}>{contextRight}</span>}
       </div>
       {children}
-      <OgTrustStrip items={strip} dark={darkEvidence || !!media} />
+      <OgTrustStrip items={strip} backed={backedEvidence || !!media} />
     </div>
   </div>;
 }
@@ -244,7 +244,7 @@ function cordStrip(goals: MatchGoal[], aet: boolean, backed: boolean) {
         width: W + PAD * 2,
         padding: backed ? `14px ${PAD}px 12px` : 0,
         borderRadius: 16,
-        background: backed ? "rgba(30,26,24,0.9)" : "transparent",
+        background: backed ? "rgba(249,246,237,0.9)" : "transparent",
       }}
     >
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
@@ -309,7 +309,7 @@ export function matchCard(
   },
   headers?: Record<string, string>,
 ) {
-  const scoreColor = outcome === "W" ? WIN : outcome === "L" ? DEVIL : DRAW;
+  const scoreColor = outcome === "W" ? WIN : outcome === "L" ? LOSS : DRAW;
   const name = (text: string, align: "flex-end" | "flex-start") => (
     <div style={{ display: "flex", width: 396, justifyContent: align, overflow: "hidden" }}>
       <span style={{ fontSize: 40, color: INK, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{text}</span>
@@ -322,7 +322,7 @@ export function matchCard(
         {media && <div style={{ position: "absolute", right: 0, top: 0, width: 650, height: 630, display: "flex", overflow: "hidden" }}>
           {/* @ts-expect-error ImageResponse supports local image ArrayBuffers. */}
           <img src={media.src} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: media.position ?? "50% 50%" }} />
-          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, #1e1a18 0%, rgba(30,26,24,.88) 34%, rgba(30,26,24,.34) 100%)" }} />
+          <div style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%", background: "linear-gradient(90deg, #f9f6ed 0%, rgba(249,246,237,.88) 34%, rgba(249,246,237,.70) 100%)" }} />
         </div>}
         {media && <div style={{ position: "absolute", left: 16, top: 0, width: 535, height: 630, background: PITCH }} />}
         <div style={{ position: "relative", flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "58px 72px" }}>
@@ -344,7 +344,7 @@ export function matchCard(
             {goals.length > 0 && <div style={{ display: "flex", marginTop: media ? 26 : 34 }}>{cordStrip(goals, aet, !!media)}</div>}
           </div>
 
-          <OgTrustStrip items={strip} dark={!!media} />
+          <OgTrustStrip items={strip} backed={!!media} />
         </div>
       </div>
     ),
@@ -361,8 +361,8 @@ export function storyCard(
     <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: PITCH, color: INK, fontFamily: "Archivo", overflow: "hidden" }}>
       {/* @ts-expect-error ImageResponse supports local image ArrayBuffers. */}
       <img src={media.src} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: media.position ?? "50% 50%" }} />
-      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, rgba(30,26,24,.98) 0%, rgba(30,26,24,.9) 42%, rgba(30,26,24,.22) 78%, rgba(30,26,24,.38) 100%)" }} />
-      <div style={{ position: "absolute", left: 16, top: 0, width: 730, height: 630, background: "rgba(30,26,24,.76)" }} />
+      <div style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%", background: "linear-gradient(90deg, rgba(249,246,237,.98) 0%, rgba(249,246,237,.9) 42%, rgba(249,246,237,.22) 78%, rgba(249,246,237,.38) 100%)" }} />
+      <div style={{ position: "absolute", left: 16, top: 0, width: 730, height: 630, background: "rgba(249,246,237,.76)" }} />
       <div style={{ position: "absolute", left: 0, top: 0, width: 16, height: 630, background: DEVIL }} />
       <div style={{ position: "relative", width: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "56px 72px 54px 88px" }}>
         <div style={{ display: "flex", alignItems: "center", fontSize: 26, letterSpacing: 4 }}><div style={{ display: "flex", width: 220 }}><OgBrand /></div><span style={{ color: INK_DIM, marginLeft: 14 }}>STORY / {chapter}</span></div>
@@ -371,7 +371,7 @@ export function storyCard(
           <span style={{ fontSize: 70, fontWeight: 800, lineHeight: 1.02, letterSpacing: -2, marginTop: 14 }}>{title}</span>
           <span style={{ fontSize: 28, color: INK_DIM, lineHeight: 1.3, marginTop: 22 }}>{claim}</span>
         </div>
-        <OgTrustStrip items={strip} dark />
+        <OgTrustStrip items={strip} backed />
       </div>
     </div>,
     ogOptions(headers),
@@ -407,7 +407,7 @@ export function collectionCard(
 
 const CLUB_FOUNDED = 1878;
 
-/** A season as a diverging skyline: wins as gold bars above the midline, losses as
+/** A season as a diverging skyline: wins as black bars above the midline, losses as
  *  red below, draws as grey ticks on the line — the same idiom as the on-page
  *  `ResultSpine`. The shape of a season (a relentless gold wall, a ragged struggle)
  *  reads before any number. */
@@ -490,7 +490,7 @@ function renderStatCard(
         {media && <div style={{ position: "absolute", right: 0, top: 0, width: 460, height: 630, display: "flex", overflow: "hidden" }}>
           {/* @ts-expect-error ImageResponse supports local image ArrayBuffers. */}
           <img src={media.src} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: media.position ?? "50% 35%" }} />
-          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, #1e1a18 0%, rgba(30,26,24,.72) 20%, rgba(30,26,24,.08) 66%, rgba(30,26,24,.28) 100%)" }} />
+          <div style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%", background: "linear-gradient(90deg, #f9f6ed 0%, rgba(249,246,237,.72) 20%, rgba(249,246,237,.08) 66%, rgba(249,246,237,.28) 100%)" }} />
         </div>}
         <div style={{ position: "relative", flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "58px 72px" }}>
           <div style={{ display: "flex", alignItems: "center", fontSize: 26, letterSpacing: 4 }}>
@@ -512,7 +512,7 @@ function renderStatCard(
             <div style={{ display: "flex", marginTop: 38 }}>{shape}</div>
           </div>
 
-          <OgTrustStrip items={strip} dark={!!media} />
+          <OgTrustStrip items={strip} backed={!!media} />
         </div>
       </div>
     ),
@@ -526,7 +526,7 @@ export function seasonPosterCard(
   headers?: Record<string, string>,
 ) {
   return new ImageResponse(
-    <OgFrame eyebrow="LANDMARK SEASON" strip={strip} media={media} darkEvidence padding="56px 72px 54px 88px" scrim="linear-gradient(90deg, rgba(30,26,24,.98) 0%, rgba(30,26,24,.88) 47%, rgba(30,26,24,.22) 82%, rgba(30,26,24,.38) 100%)">
+    <OgFrame eyebrow="LANDMARK SEASON" strip={strip} media={media} backedEvidence padding="56px 72px 54px 88px" scrim="linear-gradient(90deg, rgba(249,246,237,.98) 0%, rgba(249,246,237,.88) 47%, rgba(249,246,237,.74) 68%, rgba(249,246,237,.22) 82%, rgba(249,246,237,.38) 100%)">
         <div style={{ display: "flex", flexDirection: "column", width: 720 }}>
           <span style={{ color: DEVIL, fontFamily: MONO, fontSize: 24, letterSpacing: 2 }}>{marker}</span>
           <span style={{ fontSize: 82, fontWeight: 800, lineHeight: 1, letterSpacing: -2, marginTop: 12 }}>{season}</span>
@@ -677,7 +677,7 @@ export function questionCard(
         {media && <div style={{ position: "absolute", right: 0, top: 0, width: 520, height: 630, display: "flex", overflow: "hidden" }}>
           {/* @ts-expect-error ImageResponse supports local image ArrayBuffers. */}
           <img src={media.src} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: media.position ?? "50% 50%" }} />
-          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, #1e1a18 0%, rgba(30,26,24,.84) 28%, rgba(30,26,24,.2) 72%, rgba(30,26,24,.38) 100%)" }} />
+          <div style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%", background: "linear-gradient(90deg, #f9f6ed 0%, rgba(249,246,237,.84) 28%, rgba(249,246,237,.2) 72%, rgba(249,246,237,.38) 100%)" }} />
         </div>}
         <div
           style={{
@@ -705,7 +705,7 @@ export function questionCard(
             <div style={{ display: "flex", marginTop: 30 }}>{body}</div>
           </div>
 
-          <OgTrustStrip items={strip} dark={!!media} />
+          <OgTrustStrip items={strip} backed={!!media} />
         </div>
       </div>
     ),

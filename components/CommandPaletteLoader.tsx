@@ -1,4 +1,5 @@
 "use client";
+import { ACTIVATE_SIDEBAR_SEARCH_EVENT, OPEN_MOBILE_SEARCH_EVENT } from "@/lib/search/slashShortcut";
 
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
@@ -21,7 +22,14 @@ export function CommandPaletteLoader() {
       }
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const activate = () => { void preloadCommandPalette().then(() => setMounted(true)); };
+    window.addEventListener(ACTIVATE_SIDEBAR_SEARCH_EVENT, activate);
+    window.addEventListener(OPEN_MOBILE_SEARCH_EVENT, activate);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener(ACTIVATE_SIDEBAR_SEARCH_EVENT, activate);
+      window.removeEventListener(OPEN_MOBILE_SEARCH_EVENT, activate);
+    };
   }, [mounted]);
 
   return mounted ? <CommandPalette initialOpen /> : null;

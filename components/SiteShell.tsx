@@ -1,62 +1,118 @@
 "use client";
 
-import { SidebarNav } from "@/components/SidebarNav";
+import { usePathname } from "next/navigation";
+import dynamic from "next/dynamic";
 import { CommandPaletteLoader } from "@/components/CommandPaletteLoader";
 import { SlashSearchShortcut } from "@/components/SlashSearchShortcut";
-import dynamic from "next/dynamic";
-import { MobileBottomNav } from "@/components/mobile/MobileBottomNav";
+import { isNavActive, PRIMARY_NAV } from "@/lib/navSections";
+import { requestSidebarSearchActivation } from "@/lib/search/slashShortcut";
 
-const WebVitals = dynamic(() => import("./WebVitals").then((mod) => mod.WebVitals));
-const reportVitals = Boolean(process.env.NEXT_PUBLIC_WEB_VITALS_ENDPOINT) || process.env.NEXT_PUBLIC_DEBUG_WEB_VITALS === "1";
+const WebVitals = dynamic(() =>
+  import("./WebVitals").then((mod) => mod.WebVitals),
+);
+const reportVitals =
+  Boolean(process.env.NEXT_PUBLIC_WEB_VITALS_ENDPOINT) ||
+  process.env.NEXT_PUBLIC_DEBUG_WEB_VITALS === "1";
+const directory = [
+  ["/managers", "Managers"],
+  ["/transfers", "Transfers"],
+  ["/analytics", "Records & analysis"],
+  ["/on-this-day", "On this day"],
+  ["/your-united", "Your United"],
+  ["/explore", "Questions & comparisons"],
+  ["/data", "Data & downloads"],
+  ["/api/v1.json", "API"],
+  ["/corrections", "Corrections"],
+  ["/feedback", "Feedback"],
+];
 
-/**
- * The site chrome — sidebar, search, footer — wrapping every page. Pages stay
- * server components (passed as children); this shell is the one client boundary.
- * Navigations cross-fade through CSS cross-document view transitions
- * (`@view-transition` in globals.css).
- *
- * Below lg, the sidebar is hidden and a floating bottom pill provides section
- * picker, search, and menu — an app-like mobile shell. Between sm and lg the
- * pill and sheets cap to phone width (narrow-shell rules in globals.css).
- */
 export function SiteShell({ children }: { children: React.ReactNode }) {
+  const path = usePathname();
   return (
     <>
       <SlashSearchShortcut />
-      <SidebarNav />
-      <div className="site-shell-main flex min-w-0 flex-col lg:min-h-dvh lg:pl-[var(--sidebar-width)] lg:transition-[padding-left] lg:duration-200">
+      <div className="site-shell-main">
         <CommandPaletteLoader />
         {reportVitals && <WebVitals />}
-        <main className="site-main mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:py-10">
+        <header className="paper-header">
+          <a className="sr-only focus:not-sr-only" href="#content">
+            Skip to content
+          </a>
+          <div className="masthead">
+            <span className="paper-label">
+              Independent
+              <br />
+              Manchester United history
+            </span>
+            <a className="wordmark" href="/">
+              Red Thread
+            </a>
+            <a
+              className="paper-search"
+              href="/search"
+              onClick={(event) => {
+                if (
+                  event.metaKey ||
+                  event.ctrlKey ||
+                  event.shiftKey ||
+                  event.altKey
+                )
+                  return;
+                event.preventDefault();
+                requestSidebarSearchActivation();
+              }}
+            >
+              <svg
+                aria-hidden
+                width="19"
+                height="19"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <circle cx="10" cy="10" r="7" />
+                <path d="m15 15 7 7" />
+              </svg>
+              Search
+            </a>
+          </div>
+          <nav className="paper-nav" aria-label="Sections">
+            {PRIMARY_NAV.map(({ href, label }) => {
+              const active = isNavActive(path, href);
+              return (
+                <a
+                  key={href}
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                >
+                  {label}
+                </a>
+              );
+            })}
+            <span className="paper-label">The archive · Since 1886</span>
+          </nav>
+        </header>
+        <main id="content" className="site-main">
           {children}
         </main>
-        <footer className="site-footer mt-10 border-t border-line lg:mt-16">
-          <div className="mx-auto max-w-6xl space-y-1 px-4 py-6 text-xs text-ink-faint sm:px-6 lg:py-8">
-            <p className="max-w-xl">
-              Red Thread — evidence-backed Manchester United history, from Newton Heath (1886) to today. Result data:
-              engsoccerdata, openfootball, Wikipedia. Not affiliated with Manchester United FC.
-            </p>
-            <p className="max-w-xl">
-              Spot an error?{" "}
-              <a href="/corrections" className="text-devil-bright hover:underline focus-ring">
-                Suggest a correction
+        <footer className="site-footer">
+          <a className="wordmark" href="/">
+            Red Thread
+          </a>
+          <nav aria-label="Archive and information">
+            {directory.map(([href, label]) => (
+              <a key={href} href={href}>
+                {label}
               </a>
-              . Something else?{" "}
-              <a href="/feedback" className="text-devil-bright hover:underline focus-ring">
-                Send feedback
-              </a>
-              .
-            </p>
-            <nav aria-label="Utility links" className="flex max-w-xl flex-wrap gap-x-3 gap-y-1 pt-1">
-              <a href="/data" className="hover:text-devil-bright hover:underline focus-ring">Data &amp; downloads</a>
-              <a href="/api/v1.json" className="hover:text-devil-bright hover:underline focus-ring">API</a>
-              <a href="/corrections" className="hover:text-devil-bright hover:underline focus-ring">Corrections</a>
-              <a href="/feedback" className="hover:text-devil-bright hover:underline focus-ring">Feedback</a>
-            </nav>
-          </div>
+            ))}
+          </nav>
+          <p>
+            Independent of Manchester United FC. Results from engsoccerdata,
+            openfootball and Wikipedia. <a href="/data">Sources and coverage</a>
+          </p>
         </footer>
       </div>
-      <MobileBottomNav />
     </>
   );
 }

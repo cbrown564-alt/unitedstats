@@ -22,7 +22,7 @@ export default async function TransfersPage() {
   return (
     <div className="space-y-10">
       <div>
-        <PageHeader eyebrow="People · the ledger" title="Transfers" deferOnMobile>
+        <PageHeader eyebrow="Arrivals and departures" title="Transfer register" deferOnMobile>
           Known fees since 1883. Many early deals were never disclosed.
         </PageHeader>
 

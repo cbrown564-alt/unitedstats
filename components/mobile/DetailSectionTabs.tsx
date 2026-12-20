@@ -97,8 +97,8 @@ export function DetailSectionTabs({
         <section
           key={tab.id}
           id={`${idPrefix}-panel-${tab.id}`}
-          role={tab.desktopOnly ? undefined : "tabpanel"}
-          aria-labelledby={tab.desktopOnly ? undefined : `${idPrefix}-tab-${tab.id}`}
+          role={tab.desktopOnly || tabbable.length < 2 ? undefined : "tabpanel"}
+          aria-labelledby={tab.desktopOnly || tabbable.length < 2 ? undefined : `${idPrefix}-tab-${tab.id}`}
           className={
             tab.desktopOnly
               ? "hidden sm:block"

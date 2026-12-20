@@ -58,7 +58,7 @@ function ReceiptFlow({
   focusPlayerIds?: readonly string[];
 }) {
   return (
-    <article className="relative overflow-hidden bg-[#0d0b0a]/95 px-5 py-7 shadow-[inset_0_1px_rgb(255_255_255_/_0.055),inset_0_-1px_rgb(0_0_0_/_0.55)] sm:px-7 sm:py-8">
+    <article className="relative overflow-hidden bg-panel px-5 py-7 shadow-[inset_0_1px_rgb(255_255_255_/_0.055),inset_0_-1px_rgb(0_0_0_/_0.55)] sm:px-7 sm:py-8">
       <span className="pointer-events-none absolute inset-0 opacity-90" style={{ backgroundImage: motifBackground(motif) }} aria-hidden />
       <span className="pointer-events-none absolute inset-0 opacity-[0.09] [background-image:repeating-linear-gradient(0deg,transparent_0,transparent_3px,rgba(255,255,255,0.08)_4px)]" aria-hidden />
       <span className="pointer-events-none absolute -bottom-9 right-2 stat-num text-9xl font-bold leading-none text-devil-bright/[0.045]" aria-hidden>
@@ -147,7 +147,7 @@ function NightStation({
         <p className="relative mt-4 max-w-xl text-pretty text-sm leading-6 text-ink-dim sm:text-base">{detail}</p>
         <div
           data-thread-stitch={night.key}
-          className="relative mt-9 border border-white/[0.11] bg-[#0d0b0a]/80 p-1 shadow-[0_24px_64px_rgb(0_0_0_/_0.2)] [clip-path:polygon(0_0,calc(100%_-_13px)_0,100%_13px,100%_100%,13px_100%,0_calc(100%_-_13px))]"
+          className="relative mt-9 border border-white/[0.11] bg-panel p-1 shadow-[0_24px_64px_rgb(0_0_0_/_0.2)] [clip-path:polygon(0_0,calc(100%_-_13px)_0,100%_13px,100%_100%,13px_100%,0_calc(100%_-_13px))]"
         >
           {children}
           <div className="relative border-t border-white/[0.08] bg-black/15 px-5 py-4 sm:px-7">

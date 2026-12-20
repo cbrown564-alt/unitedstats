@@ -1,3 +1,5 @@
+import { HistorySkyline } from "@/components/charts/HistorySkyline";
+import { seasonAggregates, championSeasons } from "@/lib/queries";
 import type { Metadata } from "@/src/rt/metadata";
 import Link from "next/link";
 import { familyName } from "@/lib/names";
@@ -118,7 +120,7 @@ export default function AnalyticsPage() {
           </div>
           <div>
             <dt className="flex items-center gap-2 font-medium text-ink-dim">
-              <span aria-hidden className="h-2 w-2 rounded-full border border-gold bg-pitch" />
+              <span aria-hidden className="h-2 w-2 rounded-full border border-win bg-pitch" />
               Win rate
             </dt>
             <dd className="mt-1 text-[11px] leading-4 text-ink-faint">
@@ -216,6 +218,9 @@ export default function AnalyticsPage() {
         How strong United were, match by match — Elo, calibration, and season replay.
       </PageHeader>
 
+      <details className="paper-disclosure"><summary>Results by season since 1886</summary>
+        <HistorySkyline seasons={seasonAggregates().filter(s=>s.p>0)} champions={new Set(championSeasons())}/>
+      </details>
       <ChapterPager chapters={mobileChapters} label="Analytics chapters" />
 
       <div className="hidden space-y-14 sm:block">

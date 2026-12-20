@@ -21,8 +21,12 @@ export function PageHeader({
               {eyebrow}
             </p>
           )}
-          <h1 className="display text-2xl sm:text-3xl">{title}</h1>
-          {children && <div className="mt-1.5 max-w-2xl text-sm leading-6 text-ink-dim lg:mt-2">{children}</div>}
+          <h1 className="paper-section-title">{title}</h1>
+          {children && (
+            <div className="mt-1.5 max-w-2xl text-sm leading-6 text-ink-dim lg:mt-2">
+              {children}
+            </div>
+          )}
         </div>
         {aside}
       </div>
@@ -40,7 +44,7 @@ export function PageHeader({
               {eyebrow}
             </p>
           )}
-          <h1 className="display text-xl sm:text-2xl">{title}</h1>
+          <h1 className="paper-section-title">{title}</h1>
         </div>
       </header>
       <div className="hidden lg:block">{header}</div>
@@ -60,13 +64,17 @@ export function StatTile({
   tone?: "default" | "red" | "gold";
 }) {
   const toneClass =
-    tone === "red" ? "text-devil-bright"
-    : tone === "gold" ? "text-gold"
-    : "text-ink";
+    tone === "red"
+      ? "text-devil-bright"
+      : tone === "gold"
+        ? "text-gold"
+        : "text-ink";
 
   return (
     <div className="min-w-0 border border-line bg-panel px-3 py-2">
-      <div className={`stat-num text-lg font-semibold ${toneClass}`}>{value}</div>
+      <div className={`stat-num text-lg font-semibold ${toneClass}`}>
+        {value}
+      </div>
       <div className="mt-0.5 text-[11px] font-medium uppercase tracking-[0.14em] text-ink-faint">
         {label}
         {detail && (

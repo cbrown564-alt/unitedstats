@@ -11,26 +11,13 @@ import "@/app/globals.css";
 import "@/app/thread.css";
 import "@/app/cord.css";
 import "@/app/plate.css";
+import "@/app/paper.css";
 
 interface Props {
   page: Extract<RenderedPage, { kind: "page" }>;
 }
 
 const { page } = Astro.props;
-// Cross-document view transitions (globals.css): capture <main> as `page` for
-// the transition only, and swallow the promise Chrome rejects when a transition
-// is skipped (e.g. "Page already revealed" on a back/forward restore).
-const viewTransitionScript = `(() => {
-  const name = (vt) => {
-    const main = document.querySelector(".site-main");
-    if (!main) return;
-    main.style.viewTransitionName = "page";
-    vt.finished.catch(() => {}).then(() => { main.style.viewTransitionName = ""; });
-  };
-  const quiet = (vt) => { for (const p of [vt.ready, vt.finished, vt.updateCallbackDone]) p && p.catch(() => {}); };
-  addEventListener("pageswap", (e) => { if (e.viewTransition) { quiet(e.viewTransition); name(e.viewTransition); } });
-  addEventListener("pagereveal", (e) => { if (e.viewTransition) { quiet(e.viewTransition); name(e.viewTransition); } });
-})();`;
 const speculation = JSON.stringify({ prefetch: [{ where: { href_matches: "/*" }, eagerness: "moderate" }] });
 ---
 <!doctype html>
@@ -41,7 +28,6 @@ const speculation = JSON.stringify({ prefetch: [{ where: { href_matches: "/*" },
     <Font cssVariable="--font-archivo" preload />
     <Font cssVariable="--font-plex-mono" preload />
     <Fragment set:html={page.head} />
-    <script is:inline set:html={viewTransitionScript} />
     <script is:inline type="speculationrules" set:html={speculation} />
     <script
       is:inline

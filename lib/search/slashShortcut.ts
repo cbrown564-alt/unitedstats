@@ -19,7 +19,8 @@ function visibleSlashSearchInput(): HTMLInputElement | null {
   for (const scope of scopes) {
     if (!scope) continue;
     for (const node of scope.querySelectorAll<HTMLInputElement>("[data-slash-search]")) {
-      if (node.disabled) continue;
+      // Closed disclosures can still give their contents a non-zero rectangle.
+      if (node.disabled || node.closest("details:not([open])")) continue;
       const rect = node.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) continue;
       if (node.offsetParent === null && getComputedStyle(node).position !== "fixed") continue;
@@ -33,7 +34,7 @@ export function focusSlashSearch(): boolean {
   const input = visibleSlashSearchInput();
   if (!input) return false;
   input.focus();
-  return true;
+  return document.activeElement === input;
 }
 
 export function requestSidebarSearchActivation(): void {

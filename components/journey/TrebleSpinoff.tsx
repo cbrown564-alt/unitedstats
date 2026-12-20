@@ -288,7 +288,7 @@ export function TrebleSpinoff({
             aria-hidden
           />
           <div
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(130%_120%_at_50%_55%,transparent_30%,rgba(0,0,0,0.8))]"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(130%_120%_at_50%_55%,transparent_30%,rgba(249,246,237,0.8))]"
             aria-hidden
           />
 
@@ -415,14 +415,14 @@ export function TrebleSpinoff({
             />
             {/* Wing labels — 1886 → now, the anchor the pocket departs from */}
             <g style={{ opacity: 0.2 + awaken * 0.35 }}>
-              <text x={AXIS_X0} y={AXIS_Y - 22} textAnchor="start" className="stat-num" style={{ fontSize: "24px", fontWeight: 600, fill: "rgb(216 207 199)" }}>
+              <text x={AXIS_X0} y={AXIS_Y - 22} textAnchor="start" className="stat-num" style={{ fontSize: "24px", fontWeight: 600, fill: "var(--color-ink-dim)" }}>
                 {AXIS_START_YEAR}
               </text>
               <text
                 x={AXIS_X1}
                 y={AXIS_Y - 22}
                 textAnchor="end"
-                style={{ fontFamily: "var(--font-sans)", fontSize: "22px", fontWeight: 500, letterSpacing: "0.04em", fill: "rgb(216 207 199)" }}
+                style={{ fontFamily: "var(--font-sans)", fontSize: "22px", fontWeight: 500, letterSpacing: "0.04em", fill: "var(--color-ink-dim)" }}
               >
                 now
               </text>
@@ -436,7 +436,7 @@ export function TrebleSpinoff({
               style={{
                 fontSize: "34px",
                 fontWeight: 700,
-                fill: "rgb(240 233 226)",
+                fill: "var(--color-ink)",
                 opacity: reduced ? 0.9 : 0.35 + awaken * 0.55,
               }}
             >
@@ -526,7 +526,7 @@ export function TrebleSpinoff({
                     y={labelPos.y}
                     textAnchor={labelPos.anchor}
                     dominantBaseline="central"
-                    style={{ fontFamily: "var(--font-sans)", fontSize: "24px", fontWeight: 500, letterSpacing: "-0.01em", fill: "rgb(216 207 199)" }}
+                    style={{ fontFamily: "var(--font-sans)", fontSize: "24px", fontWeight: 500, letterSpacing: "-0.01em", fill: "var(--color-ink-dim)" }}
                   >
                     {dayLabel(dec.date)}
                   </text>
@@ -541,7 +541,7 @@ export function TrebleSpinoff({
                       fontWeight: 500,
                       letterSpacing: "0.12em",
                       textTransform: "uppercase",
-                      fill: "rgb(216 207 199)",
+                      fill: "var(--color-ink-dim)",
                       opacity: 0.55,
                     }}
                   >

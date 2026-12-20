@@ -105,7 +105,7 @@ export function FergieTimeLoop({ knots, axisEndYear }: Props) {
         <div className="journey-floodlit full-bleed-viewport relative h-full overflow-hidden">
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_-18%,rgba(255,238,210,0.13),transparent_52%)]" aria-hidden />
           <div className="pointer-events-none absolute inset-0" style={{ background: `radial-gradient(72% 58% at 50% 54%, rgba(216,33,13,${reduced ? 0.28 : 0.1 + draw * 0.18}), transparent 68%)` }} aria-hidden />
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(130%_120%_at_50%_55%,transparent_30%,rgba(0,0,0,0.8))]" aria-hidden />
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(130%_120%_at_50%_55%,transparent_30%,rgba(249,246,237,0.8))]" aria-hidden />
 
           {/* Ferguson is a memory in this chapter, never its proof: the portrait
              sits behind the clock, while the three receipt knots do the arguing. */}

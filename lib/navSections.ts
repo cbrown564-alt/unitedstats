@@ -8,11 +8,11 @@ type NavItem = {
 
 /** Five destinations visible before any disclosure. */
 export const PRIMARY_NAV: readonly NavItem[] = [
-  { label: "Stories", href: "/stories", icon: "journey" },
-  { label: "Discover", href: "/explore", icon: "discover" },
-  { label: "Matches", href: "/matches", icon: "matches" },
+  { label: "Front page", href: "/", icon: "discover" },
+  { label: "Match archive", href: "/matches", icon: "matches" },
   { label: "Seasons", href: "/seasons", icon: "seasons" },
   { label: "Players", href: "/players", icon: "players" },
+  { label: "Stories", href: "/stories", icon: "journey" },
 ] as const;
 
 /** Expert record tools remain one disclosure away and fully searchable. */
@@ -30,8 +30,8 @@ export const NAV_SECTIONS = [...PRIMARY_NAV, ...SECONDARY_NAV].map(
 export function isNavActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
   const detailOwner: Readonly<Record<string, readonly string[]>> = {
-    "/explore": ["/questions/", "/compare", "/cut"],
-    "/matches": ["/match/", "/on-this-day", "/surprise"],
+    "/stories": ["/questions", "/compare", "/cut", "/explore", "/notebook", "/your-united"],
+    "/matches": ["/match/", "/record", "/on-this-day", "/surprise"],
     "/players": ["/player/"],
     "/managers": ["/manager/"],
   };

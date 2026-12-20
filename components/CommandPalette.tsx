@@ -1,4 +1,7 @@
 "use client";
+import { useBodyScrollLock } from "./mobile/useBodyScrollLock";
+import { useFocusTrap } from "./mobile/useFocusTrap";
+import { ACTIVATE_SIDEBAR_SEARCH_EVENT, OPEN_MOBILE_SEARCH_EVENT } from "@/lib/search/slashShortcut";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -21,7 +24,9 @@ export function CommandPalette({ initialOpen = false }: { initialOpen?: boolean 
   const [open, setOpen] = useState(initialOpen);
   const [q, setQ] = useState("");
   const [active, setActive] = useState(-1);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useBodyScrollLock(open);
+  useFocusTrap(dialogRef,open);
   const router = useRouter();
   const baseId = useId();
   const listId = `${baseId}-list`;
@@ -46,12 +51,17 @@ export function CommandPalette({ initialOpen = false }: { initialOpen?: boolean 
       }
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const activate = () => { setOpen(true); };
+    window.addEventListener(ACTIVATE_SIDEBAR_SEARCH_EVENT, activate);
+    window.addEventListener(OPEN_MOBILE_SEARCH_EVENT, activate);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener(ACTIVATE_SIDEBAR_SEARCH_EVENT, activate);
+      window.removeEventListener(OPEN_MOBILE_SEARCH_EVENT, activate);
+    };
   }, []);
 
-  useEffect(() => {
-    if (open) setTimeout(() => inputRef.current?.focus(), 0);
-  }, [open]);
+
 
   const onChange = (value: string) => {
     setQ(value);
@@ -94,13 +104,14 @@ export function CommandPalette({ initialOpen = false }: { initialOpen?: boolean 
       }}
     >
       <div
+        ref={dialogRef}
+        onKeyDown={event=>{if(event.key==="Escape")close()}}
         role="dialog"
         aria-modal="true"
         aria-label="Search"
-        className="w-full max-w-xl overflow-hidden rounded-xl border border-line bg-panel shadow-2xl"
+        className="w-full max-w-xl max-h-[80dvh] overflow-auto border border-line bg-panel shadow-2xl"
       >
         <input
-          ref={inputRef}
           type="search"
           role="combobox"
           aria-expanded
@@ -148,7 +159,7 @@ export function CommandPalette({ initialOpen = false }: { initialOpen?: boolean 
             onPick={(query) => {
               setQ(query);
               setActive(-1);
-              inputRef.current?.focus();
+              dialogRef.current?.querySelector("input")?.focus();
             }}
             onSeeAll={() => select(seeAllHref)}
           />

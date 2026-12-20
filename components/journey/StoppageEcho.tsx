@@ -38,11 +38,11 @@ function FlapDigit({ value }: { value: "0" | "1" | "2" }) {
   const values = ["0", "1", "2"] as const;
   const index = values.indexOf(value);
   return (
-    <span className="relative block h-9 w-[0.93em] overflow-hidden rounded-[2px] border border-line/90 bg-[#0b0c0f] shadow-[inset_0_1px_rgba(255,255,255,0.08),0_3px_9px_rgba(0,0,0,0.38)] sm:h-12">
+    <span className="relative block h-9 w-[0.93em] overflow-hidden rounded-[2px] border border-line/90 bg-pitch sm:h-12">
       <span className="block transition-transform duration-[420ms] ease-[cubic-bezier(0.22,0.8,0.22,1)]" style={{ transform: `translateY(-${index * (100 / values.length)}%)` }}>
         {values.map((digit) => <span key={digit} className="relative left-[-0.045em] flex h-9 items-center justify-center sm:h-12">{digit}</span>)}
       </span>
-      <span className="pointer-events-none absolute inset-x-0 top-1/2 z-10 h-px bg-black/90 shadow-[0_1px_rgba(255,255,255,0.08)]" />
+      <span className="pointer-events-none absolute inset-x-0 top-1/2 z-10 h-px bg-line/50" />
     </span>
   );
 }
@@ -85,10 +85,8 @@ export function StoppageEcho({ nights }: { nights: StoppageEchoNight[] }) {
   const clockPosition = sweep * 100;
 
   return (
-    <figure className="m-0 overflow-hidden border border-line/80 bg-[#090b11] shadow-[0_24px_90px_rgba(0,0,0,0.42)]">
+    <figure className="m-0 overflow-hidden border border-line/80 bg-panel">
       <div className="relative isolate overflow-hidden px-4 py-6 sm:px-8 sm:py-9">
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(72%_115%_at_50%_110%,rgba(216,33,13,0.2),transparent_64%),linear-gradient(115deg,#0c1f31_0%,#101827_53%,#170d10_100%)]" />
-        <div className="pointer-events-none absolute inset-0 -z-10 opacity-30 [background-image:repeating-linear-gradient(90deg,transparent_0,transparent_calc(9.09%-1px),rgba(231,240,249,0.18)_calc(9.09%-1px),rgba(231,240,249,0.18)_9.09%)]" />
 
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line/80 pb-5">
           <div>
@@ -131,9 +129,9 @@ export function StoppageEcho({ nights }: { nights: StoppageEchoNight[] }) {
 
                 <div className="relative h-16 overflow-visible sm:h-[4.5rem]" aria-label={`${night.label}: ${state} at ${clockFace(clockMinute)}`}>
                   <div className="absolute left-0 right-0 top-1/2 h-px -translate-y-1/2 bg-line" />
-                  <div className="absolute bottom-0 top-0 w-px -translate-x-1/2 bg-gold/35 shadow-[0_0_22px_rgba(245,197,24,0.2)]" style={{ left: position(90) }} aria-hidden />
-                  <div className="absolute left-0 top-1/2 h-[3px] -translate-y-1/2 bg-devil-bright shadow-[0_0_18px_rgba(255,59,31,0.8)]" style={{ width: `${clockPosition}%` }} />
-                  <div className="absolute top-1/2 h-9 w-px -translate-x-1/2 -translate-y-1/2 bg-ink shadow-[0_0_18px_rgba(255,255,255,0.8)]" style={{ left: `${clockPosition}%` }} />
+                  <div className="absolute bottom-0 top-0 w-px -translate-x-1/2 bg-gold/35" style={{ left: position(90) }} aria-hidden />
+                  <div className="absolute left-0 top-1/2 h-[3px] -translate-y-1/2 bg-devil-bright" style={{ width: `${clockPosition}%` }} />
+                  <div className="absolute top-1/2 h-9 w-px -translate-x-1/2 -translate-y-1/2 bg-ink" style={{ left: `${clockPosition}%` }} />
 
                   {[first, second].map((goal, index) => {
                     const eventAt = (goal.absoluteMinute - CLOCK_START) / CLOCK_RANGE;
@@ -142,16 +140,13 @@ export function StoppageEcho({ nights }: { nights: StoppageEchoNight[] }) {
                       : clamp((sweep - eventAt) / 0.025);
                     const hit = reveal === 1;
                     const final = index === 1;
-                    const flash = sweep < eventAt ? 0 : clamp(1 - (sweep - eventAt) / 0.075);
-                    const glow = final ? "245,197,24" : "245,242,238";
                     return (
                       <div key={`${goal.name}-${goal.clock}`} className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ left: goalPosition(goal.absoluteMinute) }}>
                         <div
-                          className={`grid h-8 w-8 place-items-center rounded-sm border text-[10px] font-bold transition-[transform,opacity,box-shadow] duration-300 sm:h-10 sm:w-10 sm:text-xs ${hit ? (final ? "border-gold bg-gold text-pitch" : "border-[#f5f2ee] bg-[#f5f2ee] text-pitch") : "border-line bg-pitch text-ink-faint"}`}
+                          className={`grid h-8 w-8 place-items-center rounded-sm border text-[10px] font-bold transition-[transform,opacity] duration-300 sm:h-10 sm:w-10 sm:text-xs ${hit ? (final ? "border-devil bg-devil text-pitch" : "border-ink bg-ink text-pitch") : "border-line bg-pitch text-ink-faint"}`}
                           style={{
                             opacity: 0.34 + reveal * 0.66,
                             transform: `scale(${0.76 + reveal * 0.24})`,
-                            boxShadow: `0 0 ${4 + flash * 28}px rgba(${glow},${0.12 + flash * 0.62})`,
                           }}
                         >
                           {final ? "2–1" : "1–1"}

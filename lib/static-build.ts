@@ -11,9 +11,25 @@ import { isFullBuild, PREVIEW_STATIC_SAMPLE } from "./build-profile";
 export function sampleStaticIds(ids: readonly string[]): string[] {
   if (isFullBuild() || ids.length <= PREVIEW_STATIC_SAMPLE) return [...ids];
   const step = Math.max(1, Math.floor(ids.length / PREVIEW_STATIC_SAMPLE));
-  const out: string[] = [];
-  for (let i = 0; i < ids.length && out.length < PREVIEW_STATIC_SAMPLE; i += step) {
-    out.push(ids[i]!);
+  // Keep the front page and its links navigable even in the sampled preview.
+  const out = [
+    "george-best",
+    "bobby-charlton",
+    "peter-schmeichel",
+    "ryan-giggs",
+    "wayne-rooney",
+    "eric-cantona",
+    "1967-68",
+    "1968-05-29-benfica-n",
+    "benfica",
+    "liverpool",
+  ].filter((id) => ids.includes(id));
+  for (
+    let i = 0;
+    i < ids.length && out.length < PREVIEW_STATIC_SAMPLE;
+    i += step
+  ) {
+    if (!out.includes(ids[i]!)) out.push(ids[i]!);
   }
   return out;
 }

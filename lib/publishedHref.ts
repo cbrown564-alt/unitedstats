@@ -19,10 +19,4 @@ export function matchHref(id: string): string {
   return matches().has(id) ? `/match/${id}` : recordHref("match", id);
 }
 
-export function playerHref(id: string): string {
-  return recordHref("player", id);
-}
-
-export function opponentHref(id: string): string {
-  return recordHref("opponent", id);
-}
+export { playerHref, opponentHref } from "./recordHref";

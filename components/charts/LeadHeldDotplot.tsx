@@ -2,7 +2,7 @@
  * The fortress rule, drawn as a wall. One dot per Old Trafford home league game
  * United led at half-time, in chronological order. The grid is filled COLUMN by
  * column, top to bottom, so reading left → right tracks time — the same axis as
- * the year labels beneath it. Wins are solid; draws are hollow gold — the games
+ * the year labels beneath it. Wins are solid; draws are hollow grey — the games
  * where the lead slipped but the record held; the rare brick-red dot is a lead
  * actually lost, all of them long ago. A handful of "closest call" games carry a
  * numbered halo that ties them to the list below.
@@ -72,7 +72,7 @@ export function LeadHeldDotplot({
               r={d.surrendered ? R_DREW : R_WON}
               fill={fill}
               fillOpacity={won ? 0.92 : 1}
-              stroke={d.surrendered && !lost ? "var(--color-gold)" : "none"}
+              stroke={d.surrendered && !lost ? "var(--color-draw)" : "none"}
               strokeWidth={d.surrendered && !lost ? 1.2 : 0}
             >
               <title>{d.title}</title>

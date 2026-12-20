@@ -138,7 +138,7 @@ function DivergingSegments({ wPct, dPct, lPct }: { wPct: number; dPct: number; l
       )}
       {dPct > 0 && (
         <div
-          className="absolute inset-y-0 bg-draw/70"
+          className="absolute inset-y-0 bg-draw"
           style={{ left: `${50 - dHalf}%`, width: `${dPct / 2}%` }}
         />
       )}
@@ -173,9 +173,9 @@ function StackedSegments({
 }) {
   return (
     <div className="absolute inset-0 flex gap-px wdl-reveal">
-      <Segment color="bg-win" pct={wPct} label={canLabel && labelFits(wPct, w) ? w : null} letter="W" text="text-pitch/85" />
-      <Segment color="bg-draw/60" pct={dPct} label={canLabel && labelFits(dPct, d) ? d : null} letter="D" text="text-pitch/85" />
-      <Segment color="bg-loss" pct={lPct} label={canLabel && labelFits(lPct, l) ? l : null} letter="L" text="text-ink" />
+      <Segment color="bg-win" pct={wPct} label={canLabel && labelFits(wPct, w) ? w : null} letter="W" text="text-pitch" />
+      <Segment color="bg-draw" pct={dPct} label={canLabel && labelFits(dPct, d) ? d : null} letter="D" text="text-pitch" />
+      <Segment color="bg-loss" pct={lPct} label={canLabel && labelFits(lPct, l) ? l : null} letter="L" text="text-pitch" />
     </div>
   );
 }

@@ -85,9 +85,9 @@ export function HistorySkyline({
                   }`}
                   style={{ height: `${barH}%` }}
                 >
-                  <div className="bg-win/75" style={{ height: `${(s.w / s.p) * 100}%` }} />
-                  <div className="bg-draw/55" style={{ height: `${(s.d / s.p) * 100}%` }} />
-                  <div className="bg-loss/70" style={{ height: `${(s.l / s.p) * 100}%` }} />
+                  <div className="bg-win" style={{ height: `${(s.w / s.p) * 100}%` }} />
+                  <div className="bg-draw" style={{ height: `${(s.d / s.p) * 100}%` }} />
+                  <div className="bg-loss" style={{ height: `${(s.l / s.p) * 100}%` }} />
                 </div>
                 {champ && (
                   <span
@@ -131,9 +131,9 @@ export function HistorySkyline({
 
       {/* legend — encoding stated once, where colour and the gold accent carry meaning */}
       <figcaption className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-line/70 pt-3 text-[11px] text-ink-faint">
-        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-win/75" />Won</span>
-        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-draw/45" />Drawn</span>
-        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-loss/70" />Lost</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-win" />Won</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-draw" />Drawn</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-loss" />Lost</span>
         <span className="inline-flex items-center gap-1.5"><TrophyIcon className="h-3 w-3 text-gold" />League champions</span>
         <span className="text-ink-dim">
           Bar height is matches played that season ·{" "}

@@ -4,7 +4,7 @@ import type { InflationIndices, MoneyMode } from "@/lib/inflation";
 import { displayFeeGbp } from "@/lib/transferAggregates";
 import type { TransferRow } from "@/lib/queries";
 
-/** Direction pill: an arrival reads green-in, a departure reads muted-out. */
+/** Direction pill: an arrival reads in black, a departure reads muted-out. */
 function DirectionPill({ direction }: { direction: "in" | "out" }) {
   const isIn = direction === "in";
   return (
