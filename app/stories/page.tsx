@@ -31,7 +31,7 @@ function StoryMark({ slug }: { slug: JourneyChapterSlug }) {
     return (
       <div className="stories-mark stories-mark--fortress" aria-hidden>
         <span className="stories-fortress-box"><i /><i /><i /></span>
-        <b>40</b><small>years holding the lead</small>
+        <b>40+</b><small>years holding the lead</small>
       </div>
     );
   }
@@ -108,8 +108,8 @@ export default function StoriesPage() {
       <footer className="stories-index-end">
         <span className="stories-index-end__knot" aria-hidden />
         <p className="stories-index-eyebrow">The record is still moving</p>
-        <h2 className="display">More threads will surface.</h2>
-        <p>Every match leaves a shape. These are the first five we pulled loose.</p>
+        <h2 className="display"><Link href="/notebook">The United notebook →</Link></h2>
+        <p>Ten more questions, from the last goal of a career to the game after a heavy defeat.</p>
       </footer>
     </div>
   );

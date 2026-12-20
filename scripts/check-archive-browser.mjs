@@ -60,6 +60,12 @@ try {
     const follow = page.locator('section[aria-label="Continue through United history"]');
     assert.equal(await follow.locator("a").count(),3);
     await follow.locator('a[href*="scorer=michael-owen"]').waitFor();
+    await page.goto("/notebook");
+    assert.equal(await page.locator("article section[id]").count(),10);
+    const equaliser = page.locator("#equaliser");
+    await equaliser.locator("summary").click();
+    await equaliser.locator('ol a[href*="1999-05-26-bayern-munich-n"]').first().waitFor();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1));
     assert.deepEqual(errors,[]);
     console.log("Archive journeys passed at " + width + "px");
     await page.close();
