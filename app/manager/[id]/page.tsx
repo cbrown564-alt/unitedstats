@@ -12,23 +12,14 @@ import {
   managerTransfers,
   managersIndex,
 } from "@/lib/queries";
-import {
-  longestStreak,
-  managerResultSequence,
-  managerSplits,
-  notableMatches,
-  streakResults,
-} from "@/lib/trails";
+import { longestStreak, managerResultSequence, managerSplits, notableMatches, streakResults } from "@/lib/trails";
 import { MatchArchive } from "@/components/MatchArchive";
-import { ResultSpine } from "@/components/charts/ResultSpine";
 import { NotableMatches } from "@/components/NotableMatches";
 import { RunCallouts, type Run } from "@/components/RunCallouts";
-import { WdlBar } from "@/components/WdlBar";
-import { IdentityPlate, type SpanSegment } from "@/components/IdentityPlate";
+import { seasonHref } from "@/lib/publishedHref";
+import { ManagerProfile, ResultsTable } from "@/components/IdentityPlate";
 import { DetailBreadcrumb } from "@/components/DetailBreadcrumb";
 import { DetailSectionTabs } from "@/components/mobile/DetailSectionTabs";
-import { PlayerPortrait } from "@/components/PlayerPortrait";
-import { normalizePortraitSrc } from "@/lib/portraitSrc";
 import { SectionHead } from "@/components/SectionHead";
 import { CoverageNote } from "@/components/CoverageNote";
 import { EvidenceLink } from "@/components/EvidenceLink";
@@ -38,16 +29,10 @@ import { ManagerSeasonHighlights } from "@/components/manager/ManagerSeasonHighl
 import { ManagerSeasonLedger } from "@/components/manager/ManagerSeasonLedger";
 import { TransferArchive } from "@/components/TransferArchive";
 import { StatTile } from "@/components/PageHeader";
-import { TrophyIcon } from "@/components/CampaignIcons";
 import { InspectableTimeSeriesChart } from "@/components/charts/InspectableTimeSeriesChart";
 import { managerTrophyHaul, managerBestSeason, majorHonoursCaption, splitManagerTrophyHaul } from "@/lib/compare";
-import {
-  enrichManagerSeasons,
-  peakPpgSeasons,
-  peakWinRateSeasons,
-  seasonSpanAnchor,
-} from "@/lib/managerSeasonHighlights";
-import { fmtDate, fmtFee, fmtNum, pct } from "@/lib/format";
+import { enrichManagerSeasons, peakPpgSeasons, peakWinRateSeasons } from "@/lib/managerSeasonHighlights";
+import { fmtFee, fmtNum, pct } from "@/lib/format";
 import { getDb } from "@/lib/db";
 import { queryString } from "@/lib/url";
 import { jsonLdHtml, managerJsonLd } from "@/lib/structuredData";
@@ -70,19 +55,7 @@ export function generateStaticParams() {
   return sampleStaticIds(managersIndex().map((m) => m.id)).map((id) => ({ id }));
 }
 
-/** Date → a fractional year ("1999-08-01" → 1999.58) for placing span bands. */
-const dnum = (date: string | null | undefined) => {
-  if (!date) return null;
-  const y = Number(date.slice(0, 4));
-  const mo = Number(date.slice(5, 7)) || 1;
-  return Number.isFinite(y) ? y + (mo - 1) / 12 : null;
-};
-
-export default async function ManagerPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function ManagerPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const m = managerById(id);
   if (!m) notFound();
@@ -96,37 +69,25 @@ export default async function ManagerPage({
   const { major: majorHaul, majorTotal, minorTotal } = splitManagerTrophyHaul(haul);
   const bySeason = enrichManagerSeasons(managerSeasonRecords(id));
   const seasonSummaries = managerSeasonSummaries(id);
-  const cupResults = new Map(
-    managerCupLastResults(id).map((r) => [`${r.season}:${r.competition_id}`, r.last_outcome]),
-  );
+  const cupResults = new Map(managerCupLastResults(id).map((r) => [`${r.season}:${r.competition_id}`, r.last_outcome]));
   const winPeakSeasons = peakWinRateSeasons(bySeason);
   const ppgPeakSeasons = peakPpgSeasons(bySeason);
-  const tenureYears = `${m.first?.slice(0, 4)}–${tenures.some((t) => !t.date_to) ? "present" : m.last?.slice(0, 4)}`;
   const jsonLd = managerJsonLd(m);
 
   const comps = getDb()
     .prepare(
-      `SELECT c.id, c.name, c.type, COUNT(*) p, SUM(m.result='W') w, SUM(m.result='D') d, SUM(m.result='L') l
+      `SELECT c.id, c.name, SUM(m.gf) gf, SUM(m.ga) ga, COUNT(*) p, SUM(m.result='W') w, SUM(m.result='D') d, SUM(m.result='L') l
        FROM matches m JOIN competitions c ON c.id = m.competition_id
        WHERE m.manager_id = ? GROUP BY c.id ORDER BY p DESC`,
     )
-    .all(id) as { id: string; name: string; type: string; p: number; w: number; d: number; l: number }[];
+    .all(id) as { id: string; name: string; gf: number; ga: number; p: number; w: number; d: number; l: number }[];
 
   const splits = managerSplits(id);
-  const bendRows: [label: string, rec: typeof splits.home][] = [
-    ["Home", splits.home],
-    ["Away", splits.away],
-    ["League", splits.league],
-    ["Domestic cup", splits.domesticCup],
-    ["European cup", splits.europeanCup],
+  const venues = [
+    { label: "Home", record: splits.home, href: `/matches?manager=${id}&venue=H` },
+    { label: "Away", record: splits.away, href: `/matches?manager=${id}&venue=A` },
+    { label: "Neutral", record: splits.neutral, href: `/matches?manager=${id}&venue=N` },
   ];
-  const liveSplits = bendRows.filter(([, r]) => r.p > 0);
-  const splitPMax = Math.max(1, ...liveSplits.map(([, r]) => r.p));
-  const splitGroups: [label: string, rows: typeof bendRows][] = [
-    ["Home and away", bendRows.slice(0, 2)],
-    ["By competition", bendRows.slice(2)],
-  ];
-
   const sequence = managerResultSequence(id);
   const winning = longestStreak(sequence, "winning");
   const unbeaten = longestStreak(sequence, "unbeaten");
@@ -135,7 +96,7 @@ export default async function ManagerPage({
       ? {
           n: winning.length,
           label: "wins in a row",
-          tone: "text-gold",
+          tone: "text-win",
           from: winning.from,
           to: winning.to,
           kind: "winning",
@@ -157,42 +118,8 @@ export default async function ManagerPage({
 
   const notable = notableMatches(sequence, [{ streak: unbeaten, noun: "unbeaten run" }]);
 
-  const y0 = Math.min(...[dnum(m.first), ...tenures.map((t) => dnum(t.date_from))].filter((n): n is number => n != null));
-  const y1 = Math.max(...[dnum(m.last), ...tenures.map((t) => dnum(t.date_to) ?? dnum(m.last))].filter((n): n is number => n != null));
-  const span = Math.max(0.5, y1 - y0);
-  const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
-  const tenureBands: SpanSegment[] = tenures
-    .map((t): SpanSegment | null => {
-      const a = dnum(t.date_from);
-      const b = dnum(t.date_to) ?? y1;
-      if (a == null) return null;
-      return {
-        from: clamp01((a - y0) / span),
-        to: clamp01((b - y0) / span),
-        title: majorHonoursCaption(majorHaul.categories) ?? t.note ?? undefined,
-      };
-    })
-    .filter((s): s is SpanSegment => s != null);
-  const majorHonoursLine = majorHonoursCaption(majorHaul.categories);
-  // The ends of the track carry the dates; a caption is only needed to name the
-  // separate spells when there was more than one.
-  const tenureCaption =
-    tenures.length > 1
-      ? `${tenures.length} spells: ` +
-        tenures.map((t) => `${fmtDate(t.date_from)}–${t.date_to ? fmtDate(t.date_to) : "present"}`).join(" · ")
-      : undefined;
-  const openTenure = tenures.some((t) => !t.date_to);
-
   const bestSeason = managerBestSeason(id, haul);
-  const bestSeasonAnchor = bestSeason ? seasonSpanAnchor(bestSeason.season) : null;
-  const bestSeasonAt =
-    bestSeasonAnchor != null ? clamp01((bestSeasonAnchor - y0) / span) : null;
-  const bestSeasonTitle = bestSeason
-    ? bestSeason.reason === "trophies"
-      ? `Best season: ${fmtNum(bestSeason.trophies)} major ${bestSeason.trophies === 1 ? "trophy" : "trophies"} in ${bestSeason.season}`
-      : `Best season: ${fmtNum(bestSeason.leaguePoints)} league points in ${bestSeason.season}`
-    : null;
-
+  const majorHonoursLine = majorHonoursCaption(majorHaul.categories);
   const overallWinPct = total > 0 ? (m.w / total) * 100 : 0;
   const hasTransfers = transfers.length > 0 || Boolean(market && (market.signings > 0 || market.departures > 0));
 
@@ -202,58 +129,28 @@ export default async function ManagerPage({
       label: "Overview",
       shortLabel: "Overview",
       content: (
-        <div className="space-y-8">
-          {(majorHaul.total > 0 || runs.length > 0) && (
-            <section className="grid gap-6 lg:grid-cols-2">
-              {majorHaul.total > 0 && (
-                <div>
-                  <SectionHead title="Trophy cabinet" aside="major honours in charge" />
-                  <ManagerHonoursPanel haul={majorHaul} />
-                </div>
-              )}
-              {runs.length > 0 && (
-                <div>
-                  <SectionHead title="Longest runs" aside="under this manager" />
-                  <RunCallouts runs={runs} empty="" />
-                </div>
-              )}
-            </section>
-          )}
-
-          <section>
-            <SectionHead title="Match splits" aside="venue · competition" />
-            <div className="space-y-5 rounded-xl border border-line bg-panel p-4 sm:p-5">
-              {splitGroups.map(([groupLabel, rows], gi) => {
-                const live = rows.filter(([, r]) => r.p > 0);
-                if (live.length === 0) return null;
-                return (
-                  <div key={groupLabel} className={gi > 0 ? "space-y-3 border-t border-line/60 pt-4" : "space-y-3"}>
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-faint">
-                      {groupLabel}
-                    </p>
-                    {live.map(([label, r]) => (
-                      <div key={label}>
-                        <div className="mb-1.5 flex justify-between text-sm">
-                          <span className="text-ink-dim">{label}</span>
-                          <span className="stat-num text-xs text-ink-faint">
-                            <span className="text-ink">{pct(r.w, r.p)}</span> W
-                          </span>
-                        </div>
-                        <WdlBar
-                          w={r.w}
-                          d={r.d}
-                          l={r.l}
-                          size="md"
-                          showLabels
-                          volume={{ fraction: Math.sqrt(r.p / splitPMax), games: r.p }}
-                        />
-                      </div>
-                    ))}
-                  </div>
-                );
-              })}
-            </div>
-          </section>
+        <div className="space-y-6">
+          <div className="annual-pair">
+            <ResultsTable title="Results by ground" rows={venues} total={m} />
+            {majorTotal > 0 && <ManagerHonoursPanel haul={majorHaul} />}
+          </div>
+          <div className="annual-pair">
+            <ResultsTable
+              title="League and cups"
+              rows={[
+                { label: "League", record: splits.league },
+                { label: "Domestic cups", record: splits.domesticCup },
+                { label: "Europe", record: splits.europeanCup },
+                { label: "World", record: splits.world },
+              ]}
+            />
+            {runs.length > 0 && (
+              <section className="annual">
+                <h2>Longest runs</h2>
+                <RunCallouts runs={runs} />
+              </section>
+            )}
+          </div>
         </div>
       ),
     },
@@ -265,9 +162,26 @@ export default async function ManagerPage({
         <div className="space-y-8">
           {bySeason.length > 0 ? (
             <section id="seasons" className="space-y-6">
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                  <h2 className="display text-xl">Season by season</h2>
+                  <span className="stat-num text-xs text-ink-dim">
+                    {fmtNum(bySeason.length)} recorded seasons · {fmtNum(total)} matches
+                  </span>
+                </div>
+                <p className="text-xs text-ink-dim">Points per game restated in modern three-points terms.</p>
+                <ManagerSeasonHighlights winPeaks={winPeakSeasons} ppgPeaks={ppgPeakSeasons} />
+                <ManagerSeasonLedger
+                  summaries={seasonSummaries}
+                  cupResults={cupResults}
+                  managerId={id}
+                  managerName={m.name}
+                />
+              </div>
               {bySeason.length > 1 && (
-                <div className="rounded-xl border border-line bg-panel p-4 sm:p-5">
-                  <h2 className="display mb-3 text-xl">Win rate by season</h2>
+                <details className="paper-disclosure">
+                  <summary>Win rate by season</summary>
+
                   <InspectableTimeSeriesChart
                     data={bySeason.map((s) => ({
                       x: Number(s.season.slice(0, 4)),
@@ -279,7 +193,7 @@ export default async function ManagerPage({
                     }))}
                     height={220}
                     stroke="var(--color-win)"
-                    fill="rgb(34 197 94 / 0.12)"
+                    fill="color-mix(in srgb, var(--color-win) 12%, transparent)"
                     baseline={overallWinPct}
                     baselineLabel={`Career ${overallWinPct.toFixed(0)}%`}
                     yDomain={[0, 100]}
@@ -290,31 +204,12 @@ export default async function ManagerPage({
                       Number(bySeason[bySeason.length - 1]!.season.slice(0, 4)),
                     ].map((year) => ({ x: year, label: String(year) }))}
                   />
-                </div>
+                </details>
               )}
-
-              <div className="space-y-3">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                  <h2 className="display text-xl">Season by season</h2>
-                  <span className="stat-num text-xs text-ink-dim">
-                    {fmtNum(bySeason.length)} recorded seasons · {fmtNum(total)} matches
-                  </span>
-                </div>
-                <p className="text-xs text-ink-dim">
-                  Points per game restated in modern three-points terms.
-                </p>
-                <ManagerSeasonHighlights winPeaks={winPeakSeasons} ppgPeaks={ppgPeakSeasons} />
-                <ManagerSeasonLedger
-                  summaries={seasonSummaries}
-                  cupResults={cupResults}
-                  managerId={id}
-                  managerName={m.name}
-                />
-              </div>
             </section>
           ) : (
             <p className="rounded-lg border border-line bg-panel px-4 py-6 text-center text-sm text-ink-dim">
-              No season-stamped matches yet.
+              No matches recorded by season.
             </p>
           )}
         </div>
@@ -328,10 +223,6 @@ export default async function ManagerPage({
             shortLabel: "Cups",
             content: (
               <section>
-                <SectionHead
-                  title="By competition"
-                  aside={`${fmtNum(comps.length)} competitions · ${fmtNum(total)} matches`}
-                />
                 <ManagerCompetitionsPanel competitions={comps} managerId={id} />
                 <p className="mt-3 text-xs text-ink-faint">
                   Every row links to the match archive filtered to that competition under {m.name}.
@@ -348,22 +239,9 @@ export default async function ManagerPage({
       content: (
         <section>
           <SectionHead title="Matches" aside={`${fmtNum(total)} managed`} />
-          {notable.length > 0 && <NotableMatches matches={notable} className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" />}
-          {sequence.length >= 20 && (
-            <div className="mb-4 rounded-xl border border-line bg-panel p-4 sm:p-5">
-              <ResultSpine
-                matches={sequence}
-                markers={notable.map((m) => ({ id: m.id, label: m.reason }))}
-                subject={m.name}
-              />
-              <p className="mt-2 text-[11px] leading-4 text-ink-faint">
-                Every match in order — wins above the line, losses below, bar height the goal margin.
-                Gold pips mark the standout matches above.
-              </p>
-            </div>
-          )}
+          <NotableMatches matches={notable} sequence={sequence} subject={m.name} />
           <div className="mb-3 flex justify-end">
-            <EvidenceLink href={`/matches?manager=${id}`} label="Filter these in the match browser →" />
+            <EvidenceLink href={`/matches?manager=${id}`} label="Open in The Form Book →" />
           </div>
           <MatchArchive
             matches={allMatches}
@@ -391,9 +269,23 @@ export default async function ManagerPage({
                         detail={market.net >= 0 ? undefined : "net gain"}
                         tone={market.net >= 0 ? "red" : "default"}
                       />
-                      <StatTile label="Spent" value={fmtFee(market.spend)} detail={`${fmtNum(market.signings)} signings`} tone="red" />
-                      <StatTile label="Received" value={fmtFee(market.received)} detail={`${fmtNum(market.departures)} departures`} tone="gold" />
-                      <StatTile label="Transfers" value={fmtNum(market.signings + market.departures)} detail="signings and departures" />
+                      <StatTile
+                        label="Spent"
+                        value={fmtFee(market.spend)}
+                        detail={`${fmtNum(market.signings)} signings`}
+                        tone="red"
+                      />
+                      <StatTile
+                        label="Received"
+                        value={fmtFee(market.received)}
+                        detail={`${fmtNum(market.departures)} departures`}
+                        tone="gold"
+                      />
+                      <StatTile
+                        label="Transfers"
+                        value={fmtNum(market.signings + market.departures)}
+                        detail="signings and departures"
+                      />
                     </div>
                     <p className="mt-2 text-xs text-ink-faint">
                       Fees for arrivals and departures dated within the tenure, known fees only.{" "}
@@ -427,64 +319,30 @@ export default async function ManagerPage({
   ];
 
   return (
-    <div className="space-y-10">
+    <div className="annual-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }} />
-      <DetailBreadcrumb
-        segments={[
-          { label: "Managers", href: "/managers" },
-          { label: m.name },
-        ]}
-      />
+      <DetailBreadcrumb segments={[{ label: "Managers", href: "/managers" }, { label: m.name }]} />
       <div className="space-y-4">
-        <IdentityPlate
-          eyebrow={m.role ?? "Manager"}
-          share={{ path: `/manager/${m.id}`, title: `${m.name} — Manchester United record` }}
-          leading={<PlayerPortrait name={m.name} src={m.thumb_url ?? m.image_url} size="lg" priority />}
-          leadingKind="portrait"
-          leadingBackdrop={normalizePortraitSrc(m.thumb_url ?? m.image_url)}
-          title={m.name}
-          subtitle={
-            <>
-              {m.nationality && <span>{m.nationality}</span>}
-              {m.nationality && <span aria-hidden className="text-ink-faint">·</span>}
-              <span>{tenureYears}</span>
-            </>
+        <ManagerProfile
+          manager={m}
+          tenures={tenures}
+          matches={allMatches}
+          major={majorTotal}
+          minor={minorTotal}
+          highlight={
+            bestSeason && total > 10 ? (
+              <p>
+                {majorHonoursLine && <>{majorHonoursLine}. </>}
+                <Link href={seasonHref(bestSeason.season)}>{bestSeason.season.replace("-", "–")}</Link> ·{" "}
+                {bestSeason.reason === "trophies"
+                  ? `${bestSeason.trophies} major ${bestSeason.trophies === 1 ? "honour" : "honours"}`
+                  : `${bestSeason.leaguePoints} league points at three per win`}
+                .
+              </p>
+            ) : null
           }
-          record={m}
-          secondary={[
-            ...(majorTotal > 0
-              ? [{
-                  value: fmtNum(majorTotal),
-                  label: majorTotal === 1 ? "major trophy" : "major trophies",
-                  tone: "text-gold",
-                  title: majorHonoursLine ?? undefined,
-                  icon: <TrophyIcon className="text-gold" />,
-                }]
-              : []),
-            ...(minorTotal > 0
-              ? [{ value: fmtNum(minorTotal), label: minorTotal === 1 ? "minor trophy" : "minor trophies", detail: "shields & world" }]
-              : []),
-          ]}
-          span={{
-            leftLabel: "Took charge",
-            left: <span className="stat-num text-ink">{m.first ? fmtDate(m.first) : "—"}</span>,
-            rightLabel: openTenure ? "In charge" : "Last match",
-            right: <span className="stat-num text-ink">{openTenure ? "present" : m.last ? fmtDate(m.last) : "—"}</span>,
-            segments: tenureBands,
-            caption: tenureCaption,
-            peakSeason:
-              bestSeason && bestSeasonAt != null && bestSeasonTitle
-                ? { season: bestSeason.season, at: bestSeasonAt, title: bestSeasonTitle }
-                : undefined,
-          }}
         />
-
-        <DetailSectionTabs
-          defaultTab="overview"
-          ariaLabel="Manager sections"
-          idPrefix="manager"
-          tabs={tabs}
-        />
+        <DetailSectionTabs defaultTab="overview" ariaLabel="Manager sections" idPrefix="manager" tabs={tabs} />
       </div>
 
       <ManagerDataCoverage
@@ -498,7 +356,9 @@ export default async function ManagerPage({
       />
 
       <p className="text-sm">
-        <Link href="/managers" className="text-devil-bright hover:underline focus-ring">← All managers</Link>
+        <Link href="/managers" className="text-devil-bright hover:underline focus-ring">
+          ← All managers
+        </Link>
       </p>
     </div>
   );
@@ -532,22 +392,22 @@ function ManagerDataCoverage({
       </summary>
       <div className="space-y-3 border-t border-line px-4 pb-4 pt-3 sm:px-5 sm:pb-5">
         <p className="text-xs text-ink-dim">
-          <span className="font-medium text-ink">Club record</span> — verified competitive W/D/L in the hero plate.
-          Season rows and splits below are drawn from match coverage we can evidence.
+          <span className="font-medium text-ink">Club record</span> — competitive results under this manager. Season
+          rows and splits below are drawn from match coverage we can evidence.
         </p>
 
         {seasonCount > 0 && (
           <CoverageNote
             className="!mt-0"
             slice="season ledger under this manager"
-            coverage={`${fmtNum(seasonCount)} seasons with stamped matches from ${fmtNum(matchCount)} total managed. League finish is the club campaign; W/D/L and cup lanes are matches under this manager only.`}
+            coverage={`${fmtNum(seasonCount)} seasons covering ${fmtNum(matchCount)} total managed. League finish is the club campaign; W/D/L and cup lanes are matches under this manager only.`}
           />
         )}
 
         <CoverageNote
           className="!mt-0"
           slice="venue and competition splits"
-          coverage="every match managed, cut by home/away and by competition type; the Competitions tab lists each named competition with its own W/D/L bar."
+          coverage="every match managed, grouped by ground and by competition. The Competitions tab links each competition to its results."
         />
 
         {hasHonours && (
@@ -562,7 +422,7 @@ function ManagerDataCoverage({
           <CoverageNote
             className="!mt-0"
             slice="minor honours"
-            coverage="Charity/Community Shields, UEFA Super Cup, and world-club finals — counted separately from the major total in the hero."
+            coverage="Charity/Community Shields, UEFA Super Cup, and world-club finals — counted separately from the major total at the top of the page."
           />
         )}
 

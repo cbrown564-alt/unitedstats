@@ -30,10 +30,4 @@ export function peakPpgSeasons(seasons: ManagerSeasonRow[]): ManagerSeasonRow[] 
   return seasons.filter((s) => s.p > 0 && s.ppg === max);
 }
 
-/** Opening-year anchor for placing a season on the tenure span (August kick-off). */
-export function seasonSpanAnchor(season: string): number | null {
-  const y = Number(season.slice(0, 4));
-  return Number.isFinite(y) ? y + 8 / 12 : null;
-}
-
 export { seasonDecade } from "@/lib/playerSeasonHighlights";

@@ -807,6 +807,8 @@ export function playerBestScoringRun(id: string): ScoringRun | null {
 // ---------------------------------------------------------------- manager trails
 
 export interface ManagerSplits {
+  neutral: Record_;
+  world: Record_;
   home: Record_;
   away: Record_;
   league: Record_;
@@ -816,8 +818,8 @@ export interface ManagerSplits {
 
 // Competition-type buckets. The two 'super-cup' edges are split by id — the UEFA
 // Super Cup is European, the Charity/Community Shield and Screen Sport Super Cup are
-// domestic. Friendlies/wartime ('unofficial') and the intercontinental finals
-// ('world': Intercontinental Cup, Club World Cup) sit outside all buckets.
+// domestic. Friendlies/wartime ('unofficial') sit outside the competitive record.
+// World covers the Intercontinental Cup and Club World Cup.
 const DOMESTIC_CUP = "(c.type IN ('domestic-cup','league-cup','playoff') OR (c.type = 'super-cup' AND c.id <> 'uefa-super-cup'))";
 const EUROPEAN_CUP = "(c.type = 'european' OR c.id = 'uefa-super-cup')";
 
@@ -836,6 +838,8 @@ export function managerSplits(id: string): ManagerSplits {
     home: rec("m.venue = 'H'"),
     away: rec("m.venue = 'A'"),
     league: rec("c.type = 'league'"),
+    neutral: rec("m.venue = 'N'"),
+    world: rec("c.type = 'world'"),
     domesticCup: rec(DOMESTIC_CUP),
     europeanCup: rec(EUROPEAN_CUP),
   };

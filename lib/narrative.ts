@@ -37,35 +37,28 @@ function titleCountThrough(season: string): number {
       .prepare(
         `SELECT COUNT(*) n FROM season_summaries ss
          JOIN competitions c ON c.id = ss.competition_id
-         WHERE c.type = 'league' AND ss.position = 1 AND ss.season <= ?`,
+         WHERE c.id IN ('first-division', 'premier-league') AND ss.position = 1 AND ss.season <= ?`,
       )
       .get(season) as { n: number }
   ).n;
 }
 
-/** Cup campaigns whose last match was a final, with the outcome of that final. */
-function cupFinals(season: string): { competition_name: string; round: string; won: boolean; opponent: string }[] {
+/** Deciding fixtures, including recognised exceptions such as shared honours. */
+export function seasonCupAwards(season: string): Set<string> {
   const rows = getDb()
     .prepare(
-      `SELECT c.name competition_name, m.round, m.outcome = 'W' won, m.opponent_name opponent
-       FROM matches m JOIN competitions c ON c.id = m.competition_id
-       WHERE m.season = ? AND c.type NOT IN ('league','unofficial')
-         AND m.round LIKE '%final%' AND m.round NOT LIKE '%semi%' AND m.round NOT LIKE '%quarter%'
-         AND m.date = (
-           SELECT MAX(m2.date) FROM matches m2
-           WHERE m2.season = m.season AND m2.competition_id = m.competition_id
-         )`,
+      `SELECT m.id FROM matches m JOIN competitions c ON c.id=m.competition_id
+     WHERE m.season=? AND ${CUP_WON_PREDICATE}`,
     )
-    .all(season) as { competition_name: string; round: string; won: 0 | 1; opponent: string }[];
-  return rows.map((r) => ({ ...r, won: Boolean(r.won) }));
+    .all(season) as { id: string }[];
+  return new Set(rows.map((row) => row.id));
 }
 
 /**
  * A short data-derived brief for a season: league outcome with context,
- * venue tilt, cup finals, the recorded top scorer with coverage, and
- * mid-season management changes.
+ * home and away form, and the recorded top scorer with coverage.
  */
-export function seasonNarrative(season: string): string[] {
+export function seasonNarrative(season: string, includeFinish = true) {
   const db = getDb();
   const sentences: string[] = [];
 
@@ -76,20 +69,27 @@ export function seasonNarrative(season: string): string[] {
     ).map((r) => r.season);
     const prev = seasons[seasons.indexOf(season) - 1];
     const prevLeague = prev ? leagueLine(prev) : undefined;
-    if (league.position === 1) {
+    if (league.position === 1 && ["First Division", "Premier League"].includes(league.competition_name)) {
       const nth = titleCountThrough(season);
-      sentences.push(
-        `Won the ${league.competition_name} — the club's ${ordinal(nth)} league title on record.`,
-      );
+      sentences.push(`The ${league.competition_name} was the club’s ${ordinal(nth)} top-flight title.`);
     } else {
       let move = "";
-      if (prevLeague?.position) {
+      if (
+        prevLeague?.position &&
+        prevLeague.competition_name === league.competition_name &&
+        Number(prev.slice(0, 4)) + 1 === Number(season.slice(0, 4))
+      ) {
         if (prevLeague.position > league.position) move = `, up from ${ordinal(prevLeague.position)} the year before`;
-        else if (prevLeague.position < league.position) move = `, down from ${ordinal(prevLeague.position)} the year before`;
+        else if (prevLeague.position < league.position)
+          move = `, down from ${ordinal(prevLeague.position)} the year before`;
       }
-      sentences.push(
-        `${ordinal(league.position)} of ${league.league_size} in the ${league.competition_name}${move}.`,
-      );
+      if (!includeFinish) {
+        if (move && prevLeague?.position)
+          sentences.push(`The previous season’s finish was ${ordinal(prevLeague.position)}.`);
+      } else
+        sentences.push(
+          `${ordinal(league.position)}${league.league_size ? ` of ${league.league_size}` : ""} in the ${league.competition_name}${move}.`,
+        );
     }
   }
 
@@ -106,60 +106,33 @@ export function seasonNarrative(season: string): string[] {
     const aPct = (100 * away.w) / away.p;
     if (hPct - aPct >= 30) {
       sentences.push(
-        `Home win rate ${hPct.toFixed(0)}%, away ${aPct.toFixed(0)}% — the gap that season.`,
+        `Across all competitions, the side won ${home.w} of ${home.p} at home and ${away.w} of ${away.p} away.`,
       );
     } else if (aPct >= hPct) {
-      sentences.push(
-        `Away win rate ${aPct.toFixed(0)}% matched or beat home (${hPct.toFixed(0)}%).`,
-      );
+      sentences.push(`The side won ${away.w} of ${away.p} away games and ${home.w} of ${home.p} at home.`);
     }
   }
 
-  for (const final of cupFinals(season)) {
-    sentences.push(
-      final.won
-        ? `Lifted the ${final.competition_name}, beating ${final.opponent} in the ${final.round.toLowerCase()}.`
-        : `Lost the ${final.competition_name} ${final.round.toLowerCase()} to ${final.opponent}.`,
-    );
-  }
-
-  const goals = db
-    .prepare("SELECT SUM(gf) gf FROM matches WHERE season = ?")
-    .get(season) as { gf: number };
+  const goals = db.prepare("SELECT SUM(gf) gf FROM matches WHERE season = ?").get(season) as { gf: number };
   const topScorer = db
     .prepare(
-      `SELECT p.name, COUNT(*) goals FROM match_events e
+      `SELECT p.id, p.name, COUNT(*) goals FROM match_events e
        JOIN matches m ON m.id = e.match_id JOIN players p ON p.id = e.player_id
        WHERE m.season = ? AND e.type IN ('goal','pen-goal')
-       GROUP BY e.player_id ORDER BY goals DESC LIMIT 1`,
+       GROUP BY e.player_id ORDER BY goals DESC, p.name LIMIT 1`,
     )
-    .get(season) as { name: string; goals: number } | undefined;
+    .get(season) as { id: string; name: string; goals: number } | undefined;
   const recorded = db
     .prepare(
       `SELECT COUNT(*) n FROM match_events e JOIN matches m ON m.id = e.match_id
        WHERE m.season = ? AND e.type IN ('goal','pen-goal','own-goal-for')`,
     )
     .get(season) as { n: number };
-  if (topScorer && goals.gf > 0 && recorded.n > 0) {
-    const cov = Math.min(100, Math.round((100 * recorded.n) / goals.gf));
-    if (cov >= 60 && topScorer.goals >= 5) {
-      sentences.push(
-        `${topScorer.name} led the scoring with ${topScorer.goals} goals (scorer data covers ${cov}% of the ${goals.gf} United scored).`,
-      );
-    }
-  }
-
-  const managers = db
-    .prepare(
-      `SELECT DISTINCT mg.name FROM matches m JOIN managers mg ON mg.id = m.manager_id
-       WHERE m.season = ? ORDER BY m.date`,
-    )
-    .all(season) as { name: string }[];
-  if (managers.length > 1) {
-    sentences.push(`Two managers shared the season: ${managers.map((m) => m.name).join(", then ")}.`);
-  }
-
-  return sentences;
+  const scorer =
+    topScorer && goals.gf > 0 && recorded.n / goals.gf >= 0.6 && topScorer.goals >= 5
+      ? { ...topScorer, recorded: recorded.n, total: goals.gf }
+      : null;
+  return { sentences, scorer };
 }
 
 export interface DecadeBrief {

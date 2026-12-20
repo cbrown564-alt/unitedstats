@@ -253,6 +253,17 @@ export function seasonLeagueTable(season: string): SeasonLeagueTable | null {
   return { competition_id: comp.competition_id, competition_name: comp.competition_name, rows };
 }
 
+/** Include shared Shields and the correct world finals in season summaries. */
+export function seasonCupAwards(): Set<string> {
+  const rows = getDb()
+    .prepare(
+      `SELECT m.season, m.competition_id FROM matches m JOIN competitions c ON c.id = m.competition_id
+       WHERE ${CUP_WON_PREDICATE}`,
+    )
+    .all() as { season: string; competition_id: string }[];
+  return new Set(rows.map((r) => `${r.season}:${r.competition_id}`));
+}
+
 export interface SeasonCupResult {
   season: string;
   competition_id: string;
@@ -1039,44 +1050,6 @@ export function playerById(id: string): PlayerTotals | undefined {
     .get(id) as PlayerTotals | undefined;
 }
 
-export interface PlayerShirtNumber {
-  decade: string;
-  shirt: number;
-  apps: number;
-  starts: number;
-  first_date: string;
-  last_date: string;
-}
-
-export function playerShirtNumbersByDecade(id: string): PlayerShirtNumber[] {
-  return getDb()
-    .prepare(
-      `WITH source_rows AS (
-         SELECT decade, shirt, apps, 0 starts, first_date, last_date
-         FROM player_shirts
-         WHERE player_id = ?
-       ),
-       local_rows AS (
-         SELECT substr(m.date,1,3) || '0s' decade, l.shirt,
-                COUNT(*) apps, SUM(l.started = 1) starts,
-                MIN(m.date) first_date, MAX(m.date) last_date
-         FROM match_lineups l
-         JOIN matches m ON m.id = l.match_id
-         WHERE l.player_id = ?
-           AND l.player_side = 'united'
-           AND l.bench = 0
-           AND l.shirt IS NOT NULL
-         GROUP BY decade, l.shirt
-       )
-       SELECT * FROM source_rows
-       UNION ALL
-       SELECT * FROM local_rows
-       WHERE NOT EXISTS (SELECT 1 FROM source_rows)
-       ORDER BY decade, apps DESC, shirt`,
-    )
-    .all(id, id) as PlayerShirtNumber[];
-}
-
 export function playerSplitsBySeason(id: string): {
   season: string;
   apps: number;
@@ -1271,72 +1244,12 @@ export function playerMedalSeasons(id: string): string[] {
   ).map((r) => r.season);
 }
 
-export interface PlayerCareerSpark {
-  player_id: string;
-  season: string;
-  apps: number;
-  goals: number;
-}
-
-/**
- * One batched, match-attributed apps+goals-per-season row for *every* player, in a
- * single grouped scan — the raw material for the index's career sparklines. Drawn
- * only from lineups (apps) and match events (goals), both of which are match-dated,
- * so a season bar means "we have the matches", not "we trust a career total". This
- * reconstructs the giants near-exactly (Charlton 757/758 apps, 249/249 goals) because
- * lineup/event coverage is broad across every decade; record-only fringe players with
- * no attributed matches simply return no rows and fall back to their span text.
- */
-export function playerCareerSparks(): PlayerCareerSpark[] {
-  return getDb()
-    .prepare(
-      `WITH apps AS (
-         SELECT l.player_id pid, m.season season, COUNT(*) apps
-         FROM match_lineups l JOIN matches m ON m.id = l.match_id
-         WHERE l.player_side = 'united' AND l.bench = 0
-         GROUP BY l.player_id, m.season
-       ),
-       goals AS (
-         SELECT e.player_id pid, m.season season, COUNT(*) goals
-         FROM match_events e JOIN matches m ON m.id = e.match_id
-         WHERE e.player_side = 'united' AND e.type IN ('goal','pen-goal')
-         GROUP BY e.player_id, m.season
-       )
-       SELECT COALESCE(a.pid, g.pid) player_id,
-              COALESCE(a.season, g.season) season,
-              COALESCE(a.apps, 0) apps,
-              COALESCE(g.goals, 0) goals
-       FROM apps a
-       FULL OUTER JOIN goals g ON a.pid = g.pid AND a.season = g.season`,
-    )
-    .all() as PlayerCareerSpark[];
-}
-
 export interface ManagerCareerSpark {
   manager_id: string;
   season: string;
   w: number;
   d: number;
   l: number;
-}
-
-/**
- * Per-manager, per-season W/D/L for *every* manager in one grouped scan — the raw
- * material for the index's tenure sparkbars. Every competitive match is dated and
- * season-stamped, so a season bar means exactly "matches we hold under this man that
- * year"; managers with no season-stamped matches simply return no rows.
- */
-export function managerCareerSparks(): ManagerCareerSpark[] {
-  return getDb()
-    .prepare(
-      `SELECT manager_id, season,
-              COALESCE(SUM(result='W'),0) w, COALESCE(SUM(result='D'),0) d,
-              COALESCE(SUM(result='L'),0) l
-       FROM matches
-       WHERE manager_id IS NOT NULL AND season IS NOT NULL
-       GROUP BY manager_id, season`,
-    )
-    .all() as ManagerCareerSpark[];
 }
 
 /** Shared Shields are honours, not match wins. Source: Manchester United trophy room.
@@ -1474,7 +1387,8 @@ export function playerGoalsByOpponent(id: string, limit = 8): PlayerOpponentGoal
  * goals and apps. Null when the player has no verified record to rank.
  */
 export function playerClubRanks(id: string): { goalRank: number; appRank: number; total: number } | null {
-  const index = playersIndex();
+  // The team total for opposition own goals has a record but no player rank.
+  const index = playersIndex().filter((player) => player.player_id !== "own-goal");
   const goalRank = index.findIndex((p) => p.player_id === id) + 1; // index is goals-sorted
   if (goalRank === 0) return null;
   const appRank =

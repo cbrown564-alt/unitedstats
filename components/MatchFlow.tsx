@@ -1,6 +1,6 @@
 import { StoppageKey } from "@/components/glyphs/cord/KeyGlyphs";
 import Link from "next/link";
-import { playerHref } from "@/lib/publishedHref";
+import { playerHref } from "@/lib/recordHref";
 import { familyName } from "@/lib/names";
 import type { EventRow } from "@/lib/queries";
 import { Pickable } from "@/components/match/MatchCorrection";
@@ -282,6 +282,7 @@ export function MatchFlow({
 
   return (
     <div className="mf relative z-0 w-full overflow-visible">
+      <details className="border-y border-line py-3"><summary className="cursor-pointer font-bold">Match timeline and replay</summary>
       {/* United scorers above the band — positioned at their minute on every viewport. */}
       <div className={`relative overflow-visible ${unitedZoneH}`}>
         {unitedMarks.map((g) => {
@@ -384,13 +385,16 @@ export function MatchFlow({
         )}
       </div>
 
-      {/* Screen-reader ordered list — visual labels are spatial, this preserves sequence. */}
-      <details className="mt-4 rounded-lg border border-line p-3"><summary className="cursor-pointer text-sm font-medium text-ink-dim">Read goals in chronological order</summary>
+      </details>
+      <h3 className="mt-5 paper-label">Timed goals</h3>
       <ol className="mt-3 space-y-2 text-sm text-ink">
         {sorted.map((g) => (
-          <li key={g.key}>{g.title}</li>
+          <li key={g.key} className="flex items-baseline justify-between gap-4 border-b border-line py-2">
+            {g.playerId ? <Link className="underline" href={playerHref(g.playerId)}>{g.title}</Link> : <span>{g.title}</span>}
+            <span className="text-xs text-ink-dim">{g.side === "united" ? "United" : "Opposition"}</span>
+          </li>
         ))}
-      </ol></details>
+      </ol>
     </div>
   );
 }

@@ -1,289 +1,238 @@
-import { seasonsIndex, seasonCupLastResults, leagueResultsBySeason, allManagerTenures } from "@/lib/queries";
+import {
+  seasonsIndex,
+  seasonCupLastResults,
+  seasonCupAwards,
+  leagueResultsBySeason,
+  allManagerTenures,
+  type SeasonSummary,
+} from "@/lib/queries";
 import { decadeBriefs } from "@/lib/narrative";
 import { DecadeLaps } from "@/components/seasons/DecadeLaps";
-import { PageHeader } from "@/components/PageHeader";
+import { ArchiveIndex } from "@/components/ArchiveIndex";
 import { ClubThread, type FinishPoint } from "@/components/ClubThread";
-import { HonoursChip } from "@/components/HonoursBadge";
-import { eraForFirstMatchYear, eraSeasonRowClass } from "@/lib/managerEras";
-import { CoverageNote } from "@/components/CoverageNote";
-import { JumpRail, type JumpChip } from "@/components/JumpRail";
-import { SeasonLedgerGrid, type SeasonLedgerRow } from "@/components/seasons/SeasonLedgerGrid";
-import { lanesForComps } from "@/components/seasons/seasonLedgerLanes";
+import { JumpRail } from "@/components/JumpRail";
+import { cupVerdict } from "@/components/seasons/seasonLedgerLanes";
 import { fmtNum } from "@/lib/format";
 import { listSeo, seoMetadata } from "@/lib/seo";
-import { seasonHref } from "@/lib/publishedHref";
+import { seasonHref, matchHref } from "@/lib/publishedHref";
 
 export const metadata = seoMetadata(listSeo.seasons.title, listSeo.seasons.description);
 
-function ordinal(n: number): string {
-  const s = ["th", "st", "nd", "rd"];
+function ordinal(n: number) {
   const v = n % 100;
-  return n + (s[(v - 20) % 10] ?? s[v] ?? s[0]);
+  return n + (v >= 11 && v <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th"));
 }
 
-const isTopFlight = (s: { competition_name: string }) =>
+const isTopFlight = (s: SeasonSummary) =>
   s.competition_name === "First Division" || s.competition_name === "Premier League";
 
-/**
- * The decade's quantitative tail — win rate over its matches and finishing
- * range. Honours moved out of the prose into {@link DecadeHonours} chips, so the
- * count there stays honest (top-flight titles only) without the prose drifting.
- */
-function decadeTail(b: { matches: number; winPct: number; bestPosition: number | null; worstPosition: number | null }): string {
-  const range =
-    b.bestPosition != null && b.worstPosition != null && b.bestPosition !== b.worstPosition
-      ? ` · finished ${ordinal(b.bestPosition)} to ${ordinal(b.worstPosition)}`
-      : "";
-  return `${b.winPct}% of ${fmtNum(b.matches)} matches won${range}`;
-}
-
-/**
- * A decade's silverware as scannable chips, echoing the timeline's gold: a gold
- * chip per count of top-flight league titles (weighted heaviest), a quieter chip
- * for cups won. Renders nothing for a barren decade.
- */
-function DecadeHonours({ titles, cups }: { titles: number; cups: number }) {
-  if (!titles && !cups) return null;
-  return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      {titles > 0 && (
-        <HonoursChip tone="gold">
-          {titles} {titles > 1 ? "league titles" : "league title"}
-        </HonoursChip>
-      )}
-      {cups > 0 && (
-        <HonoursChip tone="quiet">
-          {cups} {cups > 1 ? "cups won" : "cup won"}
-        </HonoursChip>
-      )}
-    </div>
-  );
-}
+const shortNames: Record<string, string> = {
+  "charity-shield": "Shield",
+  "champions-league": "Champions League",
+  "europa-league": "Europa League",
+  "cup-winners-cup": "Cup Winners’ Cup",
+  "test-match": "Test match",
+  "fifa-club-world-cup": "Club World Cup",
+};
 
 export default function SeasonsPage() {
-  // Newest first — the ledger opens on the latest decades.
-  const order = "desc" as const;
   const summaries = seasonsIndex();
-  const bySeason = new Map<string, typeof summaries>();
+  const bySeason = new Map<string, SeasonSummary[]>();
   for (const s of summaries) {
     const list = bySeason.get(s.season) ?? [];
     list.push(s);
     bySeason.set(s.season, list);
   }
-  const byDecade = new Map<string, [string, typeof summaries][]>();
-  for (const entry of bySeason.entries()) {
-    const decade = entry[0].slice(0, 3) + "0s";
-    const list = byDecade.get(decade) ?? [];
-    list.push(entry);
-    byDecade.set(decade, list);
-  }
+  const awards = seasonCupAwards();
+  const outcomes = new Map(seasonCupLastResults().map((r) => [`${r.season}:${r.competition_id}`, r.last_outcome]));
   const briefs = decadeBriefs();
   const leagueResults = leagueResultsBySeason();
-  // Deciding-match outcome per season+competition, so each cup lane can tell a
-  // won final from a lost one without loading every match.
-  const cupResults = new Map(
-    seasonCupLastResults().map((r) => [`${r.season}:${r.competition_id}`, r.last_outcome]),
-  );
-
-  // The finish timeline reads only the league campaigns; the second tier is its
-  // own band, so the two relegations show as the valleys they were.
-  const leagueRows = summaries.filter((s) => s.type === "league" && s.position != null);
-  const points: FinishPoint[] = leagueRows.map((s) => ({
-    season: s.season,
-    year: Number(s.season.slice(0, 4)),
-    competition: s.competition_name,
-    tier: isTopFlight(s) ? "top" : "second",
-    position: s.position as number,
-    size: s.league_size ?? 0,
+  const points: FinishPoint[] = summaries
+    .filter((s) => s.type === "league" && s.position != null)
+    .map((s) => ({
+      season: s.season,
+      year: Number(s.season.slice(0, 4)),
+      competition: s.competition_name,
+      tier: isTopFlight(s) ? "top" : "second",
+      position: s.position!,
+      size: s.league_size ?? 0,
+    }));
+  const rows = [...bySeason].map(([season, comps]) => {
+    const league = comps.find((c) => c.type === "league");
+    const cups = comps
+      .filter((c) => c.type !== "league")
+      .map((c) => {
+        const key = `${season}:${c.competition_id}`;
+        const outcome = outcomes.get(key);
+        const won = awards.has(key);
+        const verdict = cupVerdict(c, outcome);
+        const label = won
+          ? outcome === "D"
+            ? "shared"
+            : "won"
+          : c.type === "world" || c.type === "super-cup"
+            ? c.furthest_round
+            : verdict.label;
+        return {
+          id: c.competition_id,
+          won,
+          text: [shortNames[c.competition_id] ?? c.competition_name, label].filter(Boolean).join(" "),
+        };
+      });
+    const totals = comps.reduce(
+      (a, c) => ({ p: a.p + c.p, w: a.w + c.w, d: a.d + c.d, l: a.l + c.l, gf: a.gf + c.gf, ga: a.ga + c.ga }),
+      { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0 },
+    );
+    return {
+      season,
+      league,
+      cups,
+      totals,
+      decade: season.slice(0, 3) + "0s",
+      champions: !!league && isTopFlight(league) && league.position === 1,
+    };
+  });
+  const decades = [...new Set(rows.map((r) => r.decade))].map((decade) => {
+    const group = rows.filter((r) => r.decade === decade);
+    return {
+      decade,
+      group,
+      titles: group.filter((r) => r.champions).length,
+      matches: group.reduce((a, r) => a + r.totals.p, 0),
+    };
+  });
+  const chips = decades.map(({ decade, matches }) => ({
+    key: decade,
+    label: decade,
+    anchor: decade,
+    n: matches,
+    seasons: [decade],
   }));
-
-  // Honest counts: a Second Division title is *not* a league title, so the headline
-  // reckons the 20 top-flight championships, with the second-tier wins noted apart.
-  const totalMatches = summaries.reduce((sum, s) => sum + s.p, 0);
-  const topFlightTitles = leagueRows.filter((s) => isTopFlight(s) && s.position === 1).length;
-  const topFlightSeasons = leagueRows.filter((s) => isTopFlight(s)).length;
-  const sortedSeasons = [...bySeason.keys()].sort();
-  const firstSeason = sortedSeasons[0];
-  const latestSeason = sortedSeasons.at(-1);
-
-  const ribbon: { value: string; label: string; tone?: string }[] = [
-    { value: fmtNum(topFlightTitles), label: "League titles", tone: "text-gold" },
-    { value: fmtNum(bySeason.size), label: "Seasons" },
-    { value: fmtNum(topFlightSeasons), label: "Top-flight seasons" },
-    { value: fmtNum(totalMatches), label: "Matches" },
-  ];
-
-  // The ledger as ordered decade view-models — the spine for both the sticky
-  // jump-rail and the act/era emphasis below. `titles` (top-flight championships
-  // that decade) is what separates a glory decade from a barren one; computed
-  // once here so the rail, the header weight, and the breathing room all agree.
-  const desc = order === "desc";
-  const decades = [...byDecade.entries()]
-    .sort((a, b) => (desc ? b[0].localeCompare(a[0]) : a[0].localeCompare(b[0])))
-    .map(([decade, seasons]) => {
-      // `seasonsIndex` returns season-descending, so sort each decade's seasons
-      // to match the decade order — chronological by default, reversed for desc.
-      const ordered = [...seasons].sort((a, b) =>
-        desc ? b[0].localeCompare(a[0]) : a[0].localeCompare(b[0]),
-      );
-      const titles = ordered.filter(([, comps]) => {
-        const lg = comps.find((c) => c.type === "league");
-        return lg && isTopFlight(lg) && lg.position === 1;
-      }).length;
-      const matches = ordered.reduce(
-        (sum, [, comps]) => sum + comps.reduce((a, c) => a + c.p, 0),
-        0,
-      );
-      return { decade, seasons: ordered, titles, matches };
-    });
-
-  // Decade chips for the sticky rail: one chip per decade `section`, anchored to
-  // its `decade-…` id so the shared {@link JumpRail} scrollspy lights the decade
-  // you're reading. Each chip "covers" only its own decade (seasons: [decade]).
-  const decadeChips: JumpChip[] = decades.map((d) => ({
-    key: d.decade,
-    label: d.decade,
-    anchor: d.decade,
-    n: d.matches,
-    seasons: [d.decade],
-  }));
-
   return (
-    <div className="space-y-10">
-      <div className="space-y-5">
-        <PageHeader eyebrow="Complete Record" title="Seasons" deferOnMobile>
-          League and cup campaigns from 1892. Timeline above, full ledger below.
-        </PageHeader>
-
-        {/* The hero: the whole league history as one rise-and-fall of finishing position. */}
-        <section className="relative overflow-hidden rounded-xl border border-line bg-panel shadow-[0_22px_44px_rgb(0_0_0_/0.22)]">
-          <div className="hero-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden />
-          <div
-            className="pointer-events-none absolute -right-24 -top-28 h-72 w-2/3 rounded-full opacity-[0.12] blur-3xl"
-            style={{ backgroundColor: "var(--color-devil)" }}
-            aria-hidden
-          />
-          <div className="relative p-5 sm:p-6">
-            <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-              <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-devil-bright">
-                  The shape of the eras
-                </p>
-                <h2 className="display mt-1 text-2xl">League finishes across the eras</h2>
-              </div>
-              <dl className="flex flex-wrap items-end gap-x-7 gap-y-3">
-                {ribbon.map((r) => (
-                  <div key={r.label} className="leading-none">
-                    <dd className={`stat-num text-2xl font-semibold ${r.tone ?? "text-ink"}`}>{r.value}</dd>
-                    <dt className="mt-1.5 text-[11px] uppercase tracking-[0.13em] text-ink-faint">{r.label}</dt>
-                  </div>
-                ))}
-              </dl>
-            </div>
-            <ClubThread
-              points={points}
-              reigns={allManagerTenures().map((t) => ({ managerId: t.manager_id, name: t.name, from: t.date_from, to: t.date_to }))}
-            />
-            <CoverageNote
-              className="mt-3"
-              slice={`league finishes from ${firstSeason ?? "1892–93"} to ${latestSeason}.`}
-              coverage="Final-table positions are complete for every league season."
-            />
-          </div>
-        </section>
-      </div>
-
-      {/* Wayfinding: a sticky decade rail over the ledger — the longest scroll on
-          the site. Reuses the archive rail's scrollspy, lighting the decade you're
-          reading and jumping to its `decade-…` section. */}
-      <div className="space-y-3">
-        <JumpRail chips={decadeChips} label="Jump to a decade" idPrefix="decade" sticky />
-
-        <p className="text-right text-xs uppercase tracking-[0.12em] text-ink-faint">Newest first</p>
-
-        {/* The ledger, paced into eras: title-winning decades carry a gold-edged
-            header and extra air above; barren decades stay compressed and quiet, so
-            the scroll rises into the glory eras instead of every decade reading flat. */}
-        <div>
-      {decades.map(({ decade, seasons, titles }, di) => {
-        const brief = briefs.get(decade);
-        const glory = titles > 0;
-        // Breathe wider into a title decade; tighter through the barren stretches.
-        const gap = di === 0 ? "" : glory ? "mt-14" : "mt-9";
-
-        const rows = seasons.map(([season, comps]) => ({
-          season,
-          comps,
-          league: comps.find((c) => c.type === "league"),
-          totalP: comps.reduce((a, c) => a + c.p, 0),
-        }));
-
-        const lanes = lanesForComps(rows.flatMap((r) => r.comps));
-        const gridRows: SeasonLedgerRow[] = rows.map((r) => ({
-          season: r.season,
-          href: seasonHref(r.season),
-          comps: r.comps,
-          league: r.league,
-          totalP: r.totalP,
-          eraClass: eraSeasonRowClass(eraForFirstMatchYear(Number(r.season.slice(0, 4))).key),
-        }));
-
-        const decadeHeader = glory ? (
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div className="flex items-baseline gap-2.5">
-              <span className="h-5 w-1 shrink-0 rounded-full bg-gold/80" aria-hidden />
-              <h2 className="display shrink-0 text-2xl leading-none sm:text-[1.75rem]">{decade}</h2>
-              <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gold/80">
-                Title era
+    <div className="register">
+      <ArchiveIndex
+        title="Seasons"
+        count={`${rows.length} seasons · ${fmtNum(decades.reduce((n, d) => n + d.matches, 0))} matches`}
+        portrait={{ kind: "player", id: "peter-schmeichel", name: "Peter Schmeichel" }}
+        heading="European Cup wins"
+        entries={[
+          { name: "Wembley", href: matchHref("1968-05-29-benfica-n"), value: "1967–68" },
+          { name: "Barcelona", href: matchHref("1999-05-26-bayern-munich-n"), value: "1998–99" },
+          { name: "Moscow", href: matchHref("2008-05-21-chelsea-n"), value: "2007–08" },
+        ]}
+      >
+        United went from league champions to Treble winners in ten days in <a href={seasonHref("1998-99")}>1998–99</a>.{" "}
+        <a href="/player/peter-schmeichel">Peter Schmeichel</a> finished his United career in{" "}
+        <a href={matchHref("1999-05-26-bayern-munich-n")}>Barcelona</a>.
+      </ArchiveIndex>
+      <JumpRail chips={chips} label="Jump to a decade" idPrefix="decade" sticky />
+      <p className="register-key">
+        All competitions, newest first. League positions are shown where recorded. Titles count the top division only.
+      </p>
+      {decades.map(({ decade, group, titles, matches }) => {
+        const cups = briefs.get(decade)?.cupsWon ?? 0;
+        return (
+          <section className="register-group" key={decade} id={`decade-${decade}`}>
+            <div className="register-heading">
+              <h2>{decade}</h2>
+              <span>
+                {[
+                  titles ? `${titles} ${titles === 1 ? "title" : "titles"}` : null,
+                  cups ? `${cups} ${cups === 1 ? "cup" : "cups"}` : null,
+                  `${matches} matches`,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
               </span>
             </div>
-            <div className="flex flex-col gap-1.5 sm:items-end">
-              <DecadeHonours titles={titles} cups={brief?.cupsWon ?? 0} />
-              {brief && <p className="text-sm leading-5 text-ink-dim">{decadeTail(brief)}</p>}
-            </div>
-          </div>
-        ) : (
-          <div className="flex flex-col gap-1.5 sm:flex-row sm:items-end sm:justify-between">
-            <h2 className="display shrink-0 text-xl leading-none text-ink-dim">{decade}</h2>
-            <div className="flex flex-col gap-1 sm:items-end">
-              <DecadeHonours titles={0} cups={brief?.cupsWon ?? 0} />
-              {brief && <p className="text-[13px] leading-5 text-ink-faint">{decadeTail(brief)}</p>}
-            </div>
-          </div>
-        );
-
-        return (
-          <section key={decade} id={`decade-${decade}`} className={`scroll-mt-28 ${gap}`}>
-            <div
-              className={`season-decade-header ${glory ? "season-decade-header--glory" : ""} mb-3 border-b pb-3 sm:static sm:z-auto sm:mb-3 sm:border-b sm:bg-transparent sm:backdrop-blur-none ${
-                glory ? "border-gold/30 sm:border-gold/30" : "border-line/55 sm:border-line/55"
-              }`}
-            >
-              {decadeHeader}
-            </div>
-
-            <DecadeLaps
-              laps={[...rows].reverse().map((r) => ({
-                season: r.season,
-                href: seasonHref(r.season),
-                results: leagueResults.get(r.season) ?? [],
-                champions: r.league != null && isTopFlight(r.league) && r.league.position === 1,
-                position: r.league?.position ?? null,
-              }))}
-            />
-
-            {/* One ledger: a card stream below sm, a scannable grid from sm. */}
-            <SeasonLedgerGrid
-              rows={gridRows}
-              lanes={lanes}
-              cupResults={cupResults}
-              borderClass={glory ? "sm:border-gold/25" : "sm:border-line"}
-            />
+            <table className="register-table season-list">
+              <caption className="sr-only">{decade} · all competitions</caption>
+              <thead>
+                <tr>
+                  <th className="col-name" scope="col">
+                    Season
+                  </th>
+                  {["P", "W", "D", "L", "F", "A"].map((label) => (
+                    <th key={label} scope="col">
+                      {label}
+                    </th>
+                  ))}
+                  <th scope="col" className="wide-facts">
+                    Cup campaigns
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {group.map(({ season, league, cups, totals: r, champions }) => {
+                  const results = cups.map(({ text, id, won }, i) => (
+                    <span key={id}>
+                      {i > 0 && " · "}
+                      {won ? <b>{text}</b> : text}
+                    </span>
+                  ));
+                  return (
+                    <tr key={season}>
+                      <th scope="row">
+                        <a href={seasonHref(season)}>{season.replace("-", "–")}</a>
+                        <small>
+                          {league ? (
+                            <span className={champions ? "font-bold text-ink" : ""}>
+                              {league.competition_name}
+                              {league.position != null && ` · ${ordinal(league.position)}`}
+                            </span>
+                          ) : (
+                            "Cup only"
+                          )}
+                        </small>
+                        <small className="compact-facts">{results}</small>
+                      </th>
+                      <td>{r.p}</td>
+                      <td>{r.w}</td>
+                      <td className="text-draw">{r.d}</td>
+                      <td className="text-loss">{r.l}</td>
+                      <td>{r.gf}</td>
+                      <td>{r.ga}</td>
+                      <td className="wide-facts">{results.length ? results : "–"}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </section>
         );
       })}
-      </div>
-      </div>
+      <details className="paper-disclosure">
+        <summary>League finishes across the eras</summary>
+        <ClubThread
+          points={points}
+          reigns={allManagerTenures().map((t) => ({
+            managerId: t.manager_id,
+            name: t.name,
+            from: t.date_from,
+            to: t.date_to,
+          }))}
+        />
+        {decades.map(({ decade, group }) => {
+          const laps = group
+            .filter((r) => r.league)
+            .reverse()
+            .map((r) => ({
+              season: r.season,
+              href: seasonHref(r.season),
+              results: leagueResults.get(r.season) ?? [],
+              champions: r.champions,
+              position: r.league?.position ?? null,
+            }));
+          return (
+            laps.length > 0 && (
+              <div key={decade}>
+                <h3 className="paper-label">{decade}</h3>
+                <DecadeLaps laps={laps} />
+              </div>
+            )
+          );
+        })}
+      </details>
     </div>
   );
 }

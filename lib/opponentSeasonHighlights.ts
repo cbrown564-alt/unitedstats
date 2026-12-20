@@ -24,11 +24,9 @@ export function peakWinRateSeasons(seasons: OpponentSeasonRow[]): OpponentSeason
   return seasons.filter((s) => s.p > 0 && s.winPct === max);
 }
 
-/** Best win-rate season against this opponent — for the hero span pip. */
+/** Best win-rate season against this opponent. */
 export function opponentBestSeason(seasons: OpponentSeasonRow[]): OpponentSeasonRow | null {
   const peaks = peakWinRateSeasons(seasons);
   if (peaks.length === 0) return null;
   return peaks[peaks.length - 1]!;
 }
-
-export { seasonSpanAnchor } from "@/lib/managerSeasonHighlights";
