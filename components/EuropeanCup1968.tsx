@@ -40,7 +40,7 @@ export function BestProfile({
   return (
     <header className="annual">
       <EditionLine path="/player/george-best" title="George Best — Manchester United record">
-        Player profile · Winger · 1963–74
+        Player profile · Winger · <span className="archive-date">1963–74</span>
       </EditionLine>
       <div className="annual-profile">
         <figure>

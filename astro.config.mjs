@@ -78,7 +78,7 @@ export default defineConfig({
       provider: fontProviders.google(),
       name: "Archivo",
       cssVariable: "--font-archivo",
-      weights: [400, 500, 600, 700, 800, 900],
+      weights: ["400 900"],
       styles: ["normal"],
       subsets: ["latin"],
       fallbacks: ["sans-serif"],

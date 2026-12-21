@@ -1,0 +1,317 @@
+@font-face {
+  font-family: "Red Thread Display";
+  src: url("/fonts/red-thread/display-regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Red Thread Display";
+  src: url("/fonts/red-thread/display-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Red Thread Small";
+  src: url("/fonts/red-thread/small-regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Red Thread Small";
+  src: url("/fonts/red-thread/small-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Red Thread Text";
+  src: url("/fonts/red-thread/text-regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Red Thread Text";
+  src: url("/fonts/red-thread/text-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* Keep the match headline on one line while the display italic loads. */
+@font-face {
+  font-family: "Headline fallback";
+  src: local("Georgia Bold"), local("Georgia-Bold");
+  font-weight: 700;
+  font-style: italic;
+  size-adjust: 86%;
+}
+
+/* Reflow the shared paper header and compact registers at larger text sizes. */
+.masthead,
+.paper-nav,
+.front-score,
+.paper-heading,
+.annual-line {
+  flex-wrap: wrap;
+}
+.paper-search {
+  margin-left: auto;
+}
+.paper-nav a,
+.front-player span,
+.front-road li span {
+  overflow-wrap: anywhere;
+}
+.front-road li a {
+  grid-template-columns: max-content minmax(0, 1fr) auto auto;
+}
+@media (max-width: 760px) {
+  .front-player,
+  .front-player.paper-label {
+    grid-template-columns: minmax(0, 1fr) 2.6em 2.6em;
+  }
+  .front-road li a {
+    grid-template-columns: minmax(3.6em, max-content) minmax(0, 1fr) auto auto;
+  }
+  .front-score a {
+    white-space: normal;
+  }
+}
+
+[data-type="red-thread"] {
+  --font-display: "Red Thread Text", Georgia, serif;
+  --rt-display: "Red Thread Display", Georgia, serif;
+  --rt-small: "Red Thread Small", Georgia, serif;
+  --rt-headline: "Red Thread Display", "Headline fallback", Georgia, serif;
+  --font-mono: var(--font-sans);
+  --copy: 1.1875rem;
+  --detail: 0.875rem;
+  --sub: 1.5rem;
+  .wordmark {
+    display: block;
+    width: 5.2em;
+    max-width: 100%;
+    line-height: 1;
+  }
+  .wordmark img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .masthead .paper-label {
+    max-width: 220px;
+  }
+  .front-lead h1,
+  .annual-final h1:not(.annual-score) {
+    overflow-wrap: anywhere;
+    font-family: var(--rt-headline);
+    font-style: italic;
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+    word-spacing: 0.035em;
+  }
+  .annual-profile h1,
+  .annual-score,
+  .front-archive h2 {
+    font-family: var(--rt-display);
+    letter-spacing: -0.01em;
+    word-spacing: 0.035em;
+  }
+  .annual-score strong,
+  .front-score strong {
+    letter-spacing: 0.012em;
+  }
+  .paper-label,
+  .annual-dates small,
+  .annual-note,
+  .annual-dateline,
+  .front-score small,
+  .front-road p,
+  .annual figcaption,
+  .front-lead figcaption,
+  .front-more,
+  .site-footer p {
+    font: 500 var(--detail)/1.4 var(--font-sans);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .front-more,
+  .paper-label,
+  .annual-dates small {
+    font-weight: 650;
+  }
+  .annual-line .paper-label {
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  .front-copy p,
+  .paper-prose,
+  .annual-copy p:not(.annual-totals, .annual-coverage, .annual-managers) {
+    font: 400 var(--copy)/1.49 var(--font-display);
+    letter-spacing: 0;
+    max-width: 63ch;
+    font-feature-settings: normal;
+  }
+  .annual-final .paper-prose {
+    font-style: italic;
+    line-height: 1.42;
+    margin-inline: auto;
+    max-width: none;
+  }
+  .annual-copy .annual-totals,
+  .annual h2,
+  .display,
+  .paper-heading h2,
+  .annual-team h3.display,
+  .annual-page #seasons h2.display,
+  .front-lead .front-road h2,
+  .front-score a,
+  .paper-features {
+    font: 700 var(--sub)/1.12 var(--rt-small);
+    letter-spacing: -0.012em;
+  }
+  .paper-teaser h3,
+  article.annual-copy h2 {
+    font: italic 700 var(--sub)/1.13 var(--rt-small);
+    letter-spacing: -0.008em;
+  }
+  article.annual-copy h2 {
+    font-size: 1.875rem;
+  }
+  .annual-copy .annual-totals,
+  .paper-features {
+    font-size: 1.3125rem;
+    line-height: 1.3;
+  }
+  .front-road li span,
+  .front-road li strong {
+    font: 700 1.0625rem var(--rt-small);
+  }
+  .front-road li a {
+    grid-template-columns: minmax(3.8em, max-content) minmax(
+        0,
+        1fr
+      ) auto minmax(2.45em, max-content);
+  }
+  .front-road li small,
+  .annual-dates a {
+    font: 500 var(--detail)/1.4 var(--font-sans);
+  }
+  .front-player b,
+  .ledger-compact b,
+  .ledger-compact strong {
+    font: 700 1.125rem/1.24 var(--rt-small);
+    letter-spacing: 0;
+  }
+  .front-player,
+  .ledger-compact,
+  .front-road li strong,
+  td,
+  .stat-num {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+  time,
+  .annual-dates time,
+  .front-road li time,
+  .front-player small,
+  .archive-date,
+  .annual-line a[href^="/seasons/"],
+  #seasons a[href^="/seasons/"],
+  #seasons .display.text-sm {
+    font:
+      500 0.8125rem/1.45 var(--font-plex-mono),
+      monospace;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .front-score small {
+    text-wrap: balance;
+  }
+  .annual-dates small {
+    margin-bottom: 2px;
+  }
+  .text-xs,
+  .text-\[11px\],
+  .detail-breadcrumb,
+  #seasons .text-\[10px\],
+  .share-label,
+  .data-table-sort,
+  .data-table-sort__mark,
+  .book-row small,
+  .annual-line button {
+    font-size: 0.8125rem;
+  }
+  .data-table-sort--active .data-table-sort__mark {
+    color: var(--color-ink);
+    border-color: currentColor;
+    background: transparent;
+  }
+  @media (min-width: 1041px) {
+    .front-lead h1 {
+      font-size: clamp(2.875rem, 4.5vw, 4.3125rem);
+      text-wrap: pretty;
+    }
+    .front-lead .front-road h2 {
+      font-size: clamp(1.25rem, 1.86vw, 1.5625rem);
+    }
+  }
+  @media (max-width: 760px) {
+    --copy: 1.125rem;
+    --detail: 0.8125rem;
+    --sub: 1.375rem;
+    .annual-final,
+    .annual-profile {
+      container-type: inline-size;
+    }
+    /* Stack the score and portrait when enlarged type leaves too little room. */
+    @container (width < 17em) {
+      .annual-final h1 {
+        hyphens: auto;
+      }
+      .annual-score {
+        grid-template-columns: 1fr;
+      }
+      .annual-score > span {
+        text-align: center;
+      }
+      .annual-profile figure {
+        float: none;
+        margin-left: 0;
+        width: 50%;
+      }
+    }
+    .correction-trust-band {
+      flex-wrap: wrap;
+    }
+    .correction-trust-band p {
+      flex-basis: 10em;
+      line-height: 1.4;
+    }
+    .annual-copy .annual-totals {
+      font-size: 1.125rem;
+    }
+    article.annual-copy h2 {
+      font-size: 1.625rem;
+    }
+    .annual-score {
+      font-family: var(--rt-small);
+    }
+    .annual-score strong {
+      font-family: var(--rt-display);
+    }
+    .front-score a {
+      font-size: clamp(1.0625rem, 5.4vw, 1.375rem);
+    }
+    .front-score small {
+      max-width: 10em;
+    }
+    .front-score {
+      gap: 6px;
+    }
+  }
+}

@@ -12,6 +12,7 @@ import "@/app/thread.css";
 import "@/app/cord.css";
 import "@/app/plate.css";
 import "@/app/paper.css";
+import "@/app/red-thread.css";
 
 interface Props {
   page: Extract<RenderedPage, { kind: "page" }>;
@@ -26,7 +27,7 @@ const speculation = JSON.stringify({ prefetch: [{ where: { href_matches: "/*" },
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <Font cssVariable="--font-archivo" preload />
-    <Font cssVariable="--font-plex-mono" preload />
+    <Font cssVariable="--font-plex-mono" />
     <Fragment set:html={page.head} />
     <script is:inline type="speculationrules" set:html={speculation} />
     <script

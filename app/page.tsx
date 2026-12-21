@@ -82,7 +82,7 @@ export default function Home() {
         </figure>
         <aside className="front-road">
           <a href="/seasons/1967-68" className="paper-label">
-            1967–68 · Season review →
+            <span className="archive-date">1967–68</span> · Season review →
           </a>
           <h2>The road to Wembley</h2>
           <ol>
@@ -120,9 +120,9 @@ export default function Home() {
           return (
             m && (
               <a className="paper-teaser" key={n.id} href={matchHref(n.id)}>
-                <time className="paper-label" dateTime={m.date}>
-                  {fmtDate(m.date)} · {m.competition_name}
-                </time>
+                <span className="paper-label">
+                  <time dateTime={m.date}>{fmtDate(m.date)}</time> · {m.competition_name}
+                </span>
                 <h3>{n.line || n.meta}</h3>
                 <span>
                   {clubName(m.date)} {m.gf}–{m.ga} {m.opponent_name} {scoreNote([m.pen_gf, m.pen_ga], !!m.aet)} →

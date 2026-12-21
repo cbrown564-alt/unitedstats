@@ -12,6 +12,44 @@ const root = resolve("out");
 const origin = "https://archive.test";
 const mime = { ".js":"text/javascript", ".css":"text/css", ".json":"application/json", ".html":"text/html" };
 
+async function checkTypography(page, width) {
+  await page.locator('.masthead .wordmark img[alt="Red Thread"]').waitFor();
+  const fonts = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.fonts].filter(face => face.status === "loaded").map(face => face.family);
+  });
+  for (const family of ["Red Thread Display", "Red Thread Small", "Red Thread Text"]) {
+    assert.ok(fonts.includes(family), family + " on " + page.url());
+  }
+  assert.match(await page.locator("time").first().evaluate(el => getComputedStyle(el).fontFamily), /IBM Plex Mono/);
+  assert.equal(await page.locator('link[rel="preload"][as="font"]').count(), 1);
+  if (width !== 390) return;
+
+  await page.setViewportSize({ width: 320, height: 850 });
+  const spacing = await page.addStyleTag({ content: `
+    * { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important }
+    p { margin-bottom: 2em !important }
+  ` });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.ok(await page.locator(".paper-search").evaluate(el => el.getBoundingClientRect().right <= innerWidth));
+  const tabs = page.getByRole("tablist").first().getByRole("tab");
+  if (await tabs.count()) {
+    await tabs.first().focus();
+    for (const [key, index] of [["ArrowRight", 1], ["End", -1], ["ArrowLeft", -2], ["Home", 0]]) {
+      await page.keyboard.press(key);
+      const target = tabs.nth(index);
+      await target.and(page.locator(':focus[aria-selected="true"]')).waitFor();
+      await page.waitForFunction(el => {
+        const rect = el.getBoundingClientRect();
+        return rect.left >= -1 && rect.right <= innerWidth + 1;
+      }, await target.elementHandle());
+    }
+  }
+  await spacing.evaluate(el => el.remove());
+  await page.setViewportSize({ width, height: 850 });
+  await page.evaluate(() => window.scrollTo(0, 0));
+}
+
 try {
   for (const width of [390, 1366]) {
     const page = await browser.newPage({ baseURL:origin, viewport:{width,height:850}, reducedMotion:"reduce" });
@@ -30,15 +68,20 @@ try {
     });
 
     await page.goto("/");
+    await checkTypography(page, width);
     const lead = page.locator(".front-lead h1 a");
     await lead.waitFor();
     assert.equal(await lead.getAttribute("href"), "/match/1968-05-29-benfica-n");
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1));
     await lead.click();
+    await page.waitForURL("**/match/1968-05-29-benfica-n");
+    await checkTypography(page, width);
     await page.getByText("View formation", { exact: true }).first().click();
     const formation = page.locator(".team-diagram").first();
     await formation.waitFor();
     assert.equal(await formation.locator(".team-shirt").count(), 11);
+    await page.goto("/player/george-best");
+    await checkTypography(page, width);
     await page.goto("/");
     // The archive requests its catalogue after hydration, when the masthead is interactive.
     const [catalog] = await Promise.all([

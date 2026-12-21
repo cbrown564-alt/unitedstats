@@ -367,7 +367,7 @@ export function PlayerSeasonTable(props: PlayerSeasonTableProps) {
               {fmtSeasonShort(s.season)}
             </Link>
             {medalSet.has(s.season) && (
-              <span title="Medal season" aria-label="Medal season">
+              <span role="img" title="Medal season" aria-label="Medal season">
                 <TrophyIcon className="h-3 w-3 shrink-0 text-gold" />
               </span>
             )}
@@ -379,7 +379,7 @@ export function PlayerSeasonTable(props: PlayerSeasonTableProps) {
           <span className="inline-flex min-w-0 items-center gap-1.5">
             <span className="display text-sm font-medium leading-none">{fmtSeasonShort(s.season)}</span>
             {medalSet.has(s.season) && (
-              <span title="Medal season" aria-label="Medal season">
+              <span role="img" title="Medal season" aria-label="Medal season">
                 <TrophyIcon className="h-3 w-3 shrink-0 text-gold" />
               </span>
             )}
@@ -517,7 +517,7 @@ export function PlayerSeasonTable(props: PlayerSeasonTableProps) {
             {fmtSeasonShort(s.season)}
           </Link>
           {medalSet.has(s.season) && (
-            <span title="Medal season" aria-label="Medal season">
+            <span role="img" title="Medal season" aria-label="Medal season">
               <TrophyIcon className="h-3 w-3 shrink-0 text-gold" />
             </span>
           )}
@@ -529,7 +529,7 @@ export function PlayerSeasonTable(props: PlayerSeasonTableProps) {
         <span className="inline-flex min-w-0 items-center gap-1.5">
           <span className="display text-sm font-medium leading-none">{fmtSeasonShort(s.season)}</span>
           {medalSet.has(s.season) && (
-            <span title="Medal season" aria-label="Medal season">
+            <span role="img" title="Medal season" aria-label="Medal season">
               <TrophyIcon className="h-3 w-3 shrink-0 text-gold" />
             </span>
           )}

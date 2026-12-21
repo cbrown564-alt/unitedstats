@@ -61,7 +61,7 @@ export function ShareCite({ path, title }: { path: string; title: string }) {
     "inline-flex min-h-11 items-center gap-1 rounded-md border border-line px-2 py-1 text-ink-dim transition-colors hover:border-devil/60 hover:text-ink focus-ring sm:min-h-0";
 
   return (
-    <div className="flex flex-wrap items-center justify-end gap-2 text-xs" aria-label="Share this page">
+    <div className="flex flex-wrap items-center justify-end gap-2 text-xs" role="group" aria-label="Share this page">
       {error && <span role="status">Could not copy. Copy this page’s address from your browser.</span>}
       {canShare ? (
         <button type="button" onClick={share} className={`${btn} cord-host`}>

@@ -60,14 +60,34 @@ export function DetailSectionTabs({
   const tabBar =
     tabbable.length > 1 ? (
       <div className={tabBarClass} role="tablist" aria-label={ariaLabel}>
-        {tabbable.map((tab) => (
+        {tabbable.map((tab, index) => (
           <button
             key={tab.id}
             id={`${idPrefix}-tab-${tab.id}`}
             type="button"
             role="tab"
             aria-selected={current === tab.id}
+            tabIndex={current === tab.id ? 0 : -1}
             aria-controls={`${idPrefix}-panel-${tab.id}`}
+            onKeyDown={(event) => {
+              if (event.altKey || event.ctrlKey || event.metaKey) return;
+              const count = tabbable.length;
+              let next: number;
+              switch (event.key) {
+                case "ArrowLeft": next = (index + count - 1) % count; break;
+                case "ArrowRight": next = (index + 1) % count; break;
+                case "Home": next = 0; break;
+                case "End": next = count - 1; break;
+                default: return;
+              }
+              event.preventDefault();
+              const target = event.currentTarget.parentElement?.children[next];
+              if (target instanceof HTMLButtonElement) {
+                setActive(tabbable[next].id);
+                target.focus({ preventScroll: true });
+                target.scrollIntoView({ block: "nearest", inline: "nearest" });
+              }
+            }}
             onClick={() => setActive(tab.id)}
             className={`${tabButtonClass} ${
               current === tab.id

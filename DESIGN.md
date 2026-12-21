@@ -6,7 +6,9 @@ An independent football paper for readers who enjoy finding their way through Un
 
 ## Type and colour
 
-Use warm paper (#f9f6ed), ink (#201e19), thin rules (#c9c2b6) and red (#aa2419) for emphasis. The masthead and headlines use Georgia with a serif fallback. Use Archivo for controls and short labels, Plex Mono for dates and tabular figures. Keep body copy in sentence case. Use single rules between related items and heavier rules at section changes. Avoid decorative washes and floating controls.
+Use warm paper (#f9f6ed), ink (#201e19), thin rules (#c9c2b6) and red (#aa2419) for emphasis. The default masthead and headlines use Georgia with a serif fallback. Use Archivo for controls and short labels, Plex Mono for dates and tabular figures. Keep body copy in sentence case. Use single rules between related items and heavier rules at section changes. Avoid decorative washes and floating controls.
+
+The P5 trial covers the front page, the 1968 European Cup final report and George Best’s profile. Pair the Red Thread wordmark with Display Italic for editorial headlines and upright Display for names and scores. Use Small for compact headings and the lighter Text for reading. Keep archive dates in Plex Mono so readers can scan them separately from the prose. Check the three layouts together before extending the family to other pages.
 
 Use ink black (#201e19) for wins, grey (#666666) for draws and red (#a42117) for losses across the archive, charts and shared previews. Pair colour with letters, labels or position. Reserve gold for honours in result graphics. Preserve readable contrast when graphics appear over photographs. Caption historical images with attribution and date when known. Distinguish a later portrait from a photograph of the featured event.
 

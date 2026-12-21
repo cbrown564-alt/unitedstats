@@ -27,7 +27,7 @@ export function MatchHeading({
   const tone = resultTone(m.outcome);
   const word = resultLabel(m.outcome);
   const matchMeaning = meaning && (
-    <p className="paper-prose" aria-label="What this match meant">
+    <p className="paper-prose">
       {meaning.sentence} {meaning.coverageNote}{" "}
       {meaning.related && (
         <Link className="text-devil-bright" href={meaning.related.href}>
@@ -381,7 +381,7 @@ function WembleyReport({
         <span>{opponent}</span>
       </div>
       <div className="annual-dateline">
-        Wembley · {date} · After extra time
+        Wembley · <time dateTime={match.date}>{date}</time> · After extra time
         {match.attendance && ` · Attendance ${fmtNum(match.attendance)}`}
       </div>
       {children}
