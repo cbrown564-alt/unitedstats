@@ -82,12 +82,12 @@
   }
 }
 
-[data-type="red-thread"] {
-  --font-display: "Red Thread Text", Georgia, serif;
+.site-shell-main {
+  --rt-text: "Red Thread Text", Georgia, serif;
   --rt-display: "Red Thread Display", Georgia, serif;
   --rt-small: "Red Thread Small", Georgia, serif;
   --rt-headline: "Red Thread Display", "Headline fallback", Georgia, serif;
-  --font-mono: var(--font-sans);
+  --font-display: var(--rt-small);
   --copy: 1.1875rem;
   --detail: 0.875rem;
   --sub: 1.5rem;
@@ -105,6 +105,9 @@
   .masthead .paper-label {
     max-width: 220px;
   }
+  .annual-season:not(.opponent-lead) h1,
+  .journey-headline,
+  .journey-floodlit h1,
   .front-lead h1,
   .annual-final h1:not(.annual-score) {
     overflow-wrap: anywhere;
@@ -114,12 +117,30 @@
     letter-spacing: -0.01em;
     word-spacing: 0.035em;
   }
-  .annual-profile h1,
+  h1,
   .annual-score,
   .front-archive h2 {
     font-family: var(--rt-display);
     letter-spacing: -0.01em;
     word-spacing: 0.035em;
+  }
+  h1 {
+    overflow-wrap: anywhere;
+  }
+  .display:not(h1),
+  .register h2,
+  .paper-disclosure > summary {
+    font-family: var(--rt-small);
+    letter-spacing: -0.012em;
+  }
+  .paper-story h2 {
+    font-family: var(--rt-small);
+    font-style: italic;
+    letter-spacing: -0.01em;
+  }
+  .annual-copy,
+  .register-intro li a {
+    font-family: var(--rt-text);
   }
   .annual-score strong,
   .front-score strong {
@@ -148,10 +169,12 @@
     font-weight: 600;
     text-wrap: balance;
   }
+  .register-story p,
+  .paper-story p,
   .front-copy p,
   .paper-prose,
   .annual-copy p:not(.annual-totals, .annual-coverage, .annual-managers) {
-    font: 400 var(--copy)/1.49 var(--font-display);
+    font: 400 var(--copy)/1.49 var(--rt-text);
     letter-spacing: 0;
     max-width: 63ch;
     font-feature-settings: normal;
@@ -164,7 +187,7 @@
   }
   .annual-copy .annual-totals,
   .annual h2,
-  .display,
+  .annual-page h2.display,
   .paper-heading h2,
   .annual-team h3.display,
   .annual-page #seasons h2.display,

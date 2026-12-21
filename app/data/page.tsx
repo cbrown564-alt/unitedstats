@@ -388,7 +388,7 @@ export default function DataPage() {
                   {LLMS_TXT_PATH}
                 </Link>
                 . For football data registries and research indexes, list the dataset with manifest URL{" "}
-                <span className="font-mono text-xs text-ink">{absoluteUrl(DATASET_MANIFEST_PATH)}</span> and point
+                <span className="font-mono text-xs text-ink [overflow-wrap:anywhere]">{absoluteUrl(DATASET_MANIFEST_PATH)}</span> and point
                 documentation to this page.
               </p>
             </section>

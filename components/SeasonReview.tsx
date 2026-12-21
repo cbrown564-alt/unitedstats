@@ -21,7 +21,7 @@ export function SeasonReview({
   return (
     <header className="annual">
       <EditionLine path={`/seasons/${season}`} title={`${clubName(matches[0].date)} ${label} season`}>
-        Season review · {label}
+        Season review · <span className="archive-date">{label}</span>
       </EditionLine>
       <div className="annual-season">
         <div className="annual-copy">{children}</div>

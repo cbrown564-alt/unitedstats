@@ -26,26 +26,20 @@ const directory = [
   ["/feedback", "Feedback"],
 ];
 
-// Keep the type trial bounded while the rest of the archive uses Georgia.
-const typePages = new Set(["/", "/match/1968-05-29-benfica-n", "/player/george-best"]);
-
-function Wordmark({ illustrated }: { illustrated: boolean }) {
+function Wordmark() {
   return (
     <a className="wordmark" href="/">
-      {illustrated ? (
-        <img src="/brand/red-thread.svg" alt="Red Thread" width={10445} height={1840} />
-      ) : "Red Thread"}
+      <img src="/brand/red-thread.svg" alt="Red Thread" width={10445} height={1840} />
     </a>
   );
 }
 
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  const redThreadType = typePages.has(path);
   return (
     <>
       <SlashSearchShortcut />
-      <div className="site-shell-main" data-type={redThreadType ? "red-thread" : undefined}>
+      <div className="site-shell-main">
         <CommandPaletteLoader />
         {reportVitals && <WebVitals />}
         <header className="paper-header">
@@ -58,7 +52,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               <br />
               Manchester United history
             </span>
-            <Wordmark illustrated={redThreadType} />
+            <Wordmark />
             <a
               className="paper-search"
               href="/search"
@@ -109,7 +103,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           {children}
         </main>
         <footer className="site-footer">
-          <Wordmark illustrated={redThreadType} />
+          <Wordmark />
           <nav aria-label="Archive and information">
             {directory.map(([href, label]) => (
               <a key={href} href={href}>

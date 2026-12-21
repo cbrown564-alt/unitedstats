@@ -26,10 +26,10 @@ export default function Notebook() {
       return <section id={r.slug} key={r.slug} className="scroll-mt-24 space-y-4 border-t border-line pt-8">
         <h2 className="display text-2xl sm:text-4xl">{r.title}</h2>
         <p className="text-lg">{r.question}</p>
-        {copy && <p className="max-w-2xl text-lg leading-relaxed text-ink-dim">{copy}</p>}
+        {copy && <p className="paper-prose text-ink-dim">{copy}</p>}
         <Link href={matchHref(first.id)} className="focus-ring block space-y-2 rounded-xl border-l-2 border-devil bg-panel p-5 hover:bg-panel-2 sm:p-7" data-analytics-event="related_content_click">
-          <span className="block text-sm text-gold">{fmtDate(first.date)}</span>
-          <span className="block text-2xl font-semibold">{first.detail}</span>
+          <time dateTime={first.date} className="block text-gold">{fmtDate(first.date)}</time>
+          <span className="display block text-2xl">{first.detail}</span>
           <span className="block text-ink-dim">United <b className="stat-num whitespace-nowrap text-ink">{first.gf}–{first.ga}</b> {first.opponent_name} →</span>
         </Link>
         <p className="text-sm text-ink-dim">{r.method} Featured examples can sit outside the top rank. Equal ranks show the most recent fixture first.</p>
@@ -38,7 +38,7 @@ export default function Notebook() {
           <ol className="max-h-96 overflow-auto">
             {r.games.map(g => <li className="border-t border-line py-3 text-sm" key={g.id}>
               <Link href={matchHref(g.id)} className="block hover:underline">
-                {fmtDate(g.date)} · United {g.gf}–{g.ga} {g.opponent_name}
+                <time dateTime={g.date}>{fmtDate(g.date)}</time> · United {g.gf}–{g.ga} {g.opponent_name}
                 <span className="block text-ink-dim">{g.detail}</span>
               </Link>
               {g.previous && <Link className="inline-block py-2 text-gold underline" href={matchHref(g.previous)}>Earlier match in this pair</Link>}

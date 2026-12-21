@@ -71,7 +71,7 @@ export function MatchHeading({
         {m.aet ? " after extra time" : ""}
         {m.pen_gf != null && m.pen_ga != null && ` · ${m.pen_gf}–${m.pen_ga} on penalties (${club} first)`}
         {" · "}
-        {fmtDateLong(m.date)} · {homeAwayLabel(m.venue)}
+        <time dateTime={m.date}>{fmtDateLong(m.date)}</time> · {homeAwayLabel(m.venue)}
         {m.stadium_name && ` · ${stadiumLabel(m.stadium_name)}`}
         {m.attendance != null && ` · Attendance ${fmtNum(m.attendance)}`}
       </div>

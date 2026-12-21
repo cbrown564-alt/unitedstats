@@ -39,7 +39,8 @@ export function PlayerPlate({
   return (
     <header className="annual">
       <EditionLine path={`/player/${id}`} title={`${p.name} — Manchester United record`}>
-        {["Player profile", p.position_label, years].filter(Boolean).join(" · ")}
+        {["Player profile", p.position_label].filter(Boolean).join(" · ")}
+        {years && <> · <span className="archive-date">{years}</span></>}
       </EditionLine>
       <div className="annual-profile">
         <AnnualPortrait kind="player" id={id} name={p.name} />

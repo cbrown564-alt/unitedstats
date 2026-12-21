@@ -135,7 +135,9 @@ export function ManagerProfile({
                     {tenures.length > 1 ? `Spell ${index + 1} · ` : ""}
                     {fmtNum(games.length)} {games.length === 1 ? "match" : "matches"}
                   </small>
-                  {fmtDate(spell.date_from)} – {spell.date_to ? fmtDate(spell.date_to) : "present"}
+                  <span className="archive-date">
+                    {fmtDate(spell.date_from)} – {spell.date_to ? fmtDate(spell.date_to) : "present"}
+                  </span>
                 </div>
               );
             })}
@@ -180,7 +182,7 @@ export function OpponentProfile({
     <header className="annual">
       <EditionLine path={`/opponent/${o.id}`} title={`Manchester United v ${o.name} — head to head`}>
         {["Head to head", o.country].filter(Boolean).join(" · ")} ·{" "}
-        <span className="whitespace-nowrap">{start === end ? start : `${start}–${end}`}</span>
+        <span className="archive-date whitespace-nowrap">{start === end ? start : `${start}–${end}`}</span>
       </EditionLine>
       <div className="annual-season opponent-lead">
         <div className="annual-copy">

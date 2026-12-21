@@ -83,10 +83,10 @@ export function JourneyBeat({
           >
             0{step}
           </span>
-          <h2 className={`relative mt-5 ${headingWidth} text-balance text-[2rem] font-semibold leading-[1.02] tracking-tight text-ink sm:text-5xl lg:text-[3.35rem]`}>
+          <h2 className={`journey-headline relative mt-5 ${headingWidth} text-balance text-[2rem] font-semibold leading-[1.02] tracking-tight text-ink sm:text-5xl lg:text-[3.35rem]`}>
             {headline}
           </h2>
-          <p className="relative mt-4 max-w-xl text-balance text-sm leading-6 text-ink-dim sm:text-base">{sub}</p>
+          <p className="paper-prose relative mt-4 text-balance text-ink-dim">{sub}</p>
           {source && <div className="relative mt-5">{source}</div>}
         </div>
 

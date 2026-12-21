@@ -12,8 +12,20 @@ const root = resolve("out");
 const origin = "https://archive.test";
 const mime = { ".js":"text/javascript", ".css":"text/css", ".json":"application/json", ".html":"text/html" };
 
+async function checkPaper(page) {
+  for (const area of [".masthead", ".site-footer"]) {
+    const logo = page.locator(area + ' .wordmark img[alt="Red Thread"]');
+    await logo.waitFor();
+    assert.ok(await logo.evaluate(img => img.naturalWidth > 0), page.url());
+  }
+  await page.evaluate(() => document.fonts.ready);
+  const title = page.locator("h1:visible").first();
+  assert.match(await title.evaluate(el => getComputedStyle(el).fontFamily), /Red Thread/);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), page.url());
+}
+
 async function checkTypography(page, width) {
-  await page.locator('.masthead .wordmark img[alt="Red Thread"]').waitFor();
+  await checkPaper(page);
   const fonts = await page.evaluate(async () => {
     await document.fonts.ready;
     return [...document.fonts].filter(face => face.status === "loaded").map(face => face.family);
@@ -90,7 +102,7 @@ try {
     ]);
     assert.ok(catalog.ok());
     await page.locator(".fb-sheet").waitFor();
-    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1));
+    await checkPaper(page);
     await page.locator(".paper-search").click();
     const box = page.getByRole("dialog").getByRole("combobox");
     for (const [query, expected] of [
@@ -103,8 +115,18 @@ try {
     }
     await page.goto("/search?q=record+away+at+Liverpool");
     await page.locator('a[href*="opponent=liverpool"][href*="venue=A"]').first().waitFor();
+    await page.goto("/data");
+    if (width === 390) await page.setViewportSize({ width: 320, height: 850 });
+    await checkPaper(page);
+    await page.setViewportSize({ width, height: 850 });
+    await page.goto("/live-snapshot/stories");
+    await checkPaper(page);
+    const story = page.locator(".paper-story h2").first();
+    assert.equal(await story.evaluate(el => getComputedStyle(el).fontStyle), "italic");
     for (const path of ["/players", "/managers", "/seasons"]) {
       await page.goto(path);
+      await checkPaper(page);
+      assert.match(await page.locator(".register-story p").first().evaluate(el => getComputedStyle(el).fontFamily), /Red Thread Text/);
       await page.locator(".wordmark").first().click({ trial: true });
       const links = page.locator('.register-table th[scope="row"] a');
       await links.first().click({ trial: true });
@@ -113,12 +135,14 @@ try {
       assert.equal(await links.first().evaluate(link => getComputedStyle(link, "::after").position), "static", path);
     }
     await page.goto("/questions/fortress");
+    await checkPaper(page);
     const ledger = page.locator("#verified-leads");
     await ledger.locator("summary").first().click();
     await ledger.getByRole("link").first().waitFor();
     const count = Number((await ledger.locator("h3").innerText()).split(" ")[0].replaceAll(",",""));
     assert.equal(await ledger.locator("a").count(),count);
     await page.goto("/match/2009-09-20-manchester-city-h");
+    await checkPaper(page);
     const follow = page.locator('section[aria-label="Continue through United history"]');
     assert.equal(await follow.locator("a").count(),3);
     await follow.locator('a[href*="scorer=michael-owen"]').waitFor();
