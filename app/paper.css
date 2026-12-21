@@ -1611,7 +1611,6 @@ html:not([data-chrome="off"])
   white-space: nowrap;
 }
 .register-table tr {
-  position: relative;
   border-bottom: var(--rule);
 }
 .register-table tbody tr:is(:hover, :focus-within) {
@@ -1624,10 +1623,14 @@ html:not([data-chrome="off"])
   font: 700 19px/1.25 var(--font-display);
   letter-spacing: -0.02em;
 }
-.register-table th[scope="row"] a:after {
-  content: "";
-  position: absolute;
-  inset: 0;
+/* WebKit can stretch an absolute link overlay on a table row over the viewport. */
+.register-table th[scope="row"] a {
+  display: block;
+  padding-block: 6px;
+  margin-block: -6px;
+}
+.register-table th[scope="row"] a:focus-visible {
+  outline: 2px solid var(--color-loss);
 }
 .register-table small {
   display: block;
@@ -1923,9 +1926,6 @@ html:not([data-chrome="off"])
   text-decoration: underline;
   text-decoration-color: var(--color-line);
   text-underline-offset: 4px;
-}
-.register-table th[scope="row"] a:focus-visible:after {
-  outline: 2px solid var(--color-loss);
 }
 
 /* The front page */

@@ -60,6 +60,15 @@ try {
     }
     await page.goto("/search?q=record+away+at+Liverpool");
     await page.locator('a[href*="opponent=liverpool"][href*="venue=A"]').first().waitFor();
+    for (const path of ["/players", "/managers", "/seasons"]) {
+      await page.goto(path);
+      await page.locator(".wordmark").first().click({ trial: true });
+      const links = page.locator('.register-table th[scope="row"] a');
+      await links.first().click({ trial: true });
+      await links.last().click({ trial: true });
+      // Chromium confines the old overlay to the row, but WebKit can cover the page.
+      assert.equal(await links.first().evaluate(link => getComputedStyle(link, "::after").position), "static", path);
+    }
     await page.goto("/questions/fortress");
     const ledger = page.locator("#verified-leads");
     await ledger.locator("summary").first().click();
